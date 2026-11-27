@@ -1,7 +1,7 @@
 // ============ CONTENIDO EDITABLE ============
 // Todo lo que dice "Completar" es un lugar para tus datos reales.
 export const LOGO = 'https://avicolamichacra.com/assets/logo-DVpdl0e1.png'
-export const SURVEY_URL = 'https://forms.gle/COMPLETAR' // <- pegá acá el link de tu Google Form (el QR se genera solo)
+export const SURVEY_URL = 'https://forms.gle/Qy61HxuzXHUqCjMRA' // formulario de la encuesta (el QR se genera solo)
 export const VIDEO_SRC = './chacrachat.mp4' // video local en /public
 export const INTEGRANTES = ['Arnedo Mateo', 'Alderete Geronimo', 'Garcia Matar Francisco', 'Redel Tadeo', 'Soto Juan Ignacio']
 
