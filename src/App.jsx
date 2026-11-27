@@ -86,6 +86,46 @@ function PhvaMap({ active, size = 520, onlyActive }) {
 }
 
 /* ---------- diapositivas ---------- */
+function Intro() {
+  const word = (t, d) => t.split(' ').map((w, i) => (
+    <span key={i} style={{ display: 'inline-block', overflow: 'hidden', verticalAlign: 'bottom', marginRight: '.25em' }}>
+      <motion.span style={{ display: 'inline-block' }} initial={{ y: '110%' }} animate={{ y: 0 }} transition={{ duration: .9, delay: d + i * .12, ease: EASE }}>{w}</motion.span></span>))
+  const dots = Array.from({ length: 14 }, (_, i) => ({ x: (i * 37) % 100, s: 6 + (i * 7) % 16, d: 7 + (i * 3) % 9, o: (i * 0.7) % 5 }))
+  return (
+    <div className="body" style={{ position: 'relative', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
+      {dots.map((d, i) => (
+        <motion.span key={i} style={{ position: 'absolute', left: d.x + '%', bottom: -30, width: d.s, height: d.s, borderRadius: '50%', background: i % 3 ? '#ff6b0055' : '#ffb34766' }}
+          animate={{ y: [0, -900], opacity: [0, .9, 0] }} transition={{ duration: d.d, repeat: Infinity, delay: d.o, ease: 'easeInOut' }} />))}
+      <div style={{ position: 'relative', zIndex: 2, display: 'grid', justifyItems: 'center', gap: 'clamp(8px,1.8vh,18px)' }}>
+        <div style={{ position: 'relative', display: 'grid', placeItems: 'center', width: 'clamp(130px,24vh,230px)', height: 'clamp(130px,24vh,230px)' }}>
+          {[1, 1.35].map((m, i) => (
+            <motion.span key={i} style={{ position: 'absolute', inset: 0, borderRadius: '50%', border: '2px dashed #ff6b0088', scale: m }}
+              animate={{ rotate: i ? -360 : 360 }} transition={{ duration: 22 + i * 10, repeat: Infinity, ease: 'linear' }} />))}
+          <motion.span style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: 'radial-gradient(circle,#ff6b0066,transparent 70%)', scale: 1.5 }}
+            animate={{ opacity: [.5, 1, .5], scale: [1.4, 1.7, 1.4] }} transition={{ duration: 3.5, repeat: Infinity }} />
+          <motion.div initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 90, damping: 11, delay: .2 }}
+            style={{ position: 'relative', background: '#fff', borderRadius: '50%', width: '82%', height: '82%', display: 'grid', placeItems: 'center', boxShadow: '0 20px 60px #ff6b0055', animation: 'float 5s ease-in-out infinite' }}>
+            <Logo h={'clamp(70px,13vh,125px)'} /></motion.div>
+        </div>
+        <span className="kicker" style={{ marginTop: 'clamp(18px,4vh,40px)' }}>Trabajo Final Integrador</span>
+        <h1 className="hd" style={{ fontWeight: 900, fontSize: 'clamp(30px,7.4vh,78px)', lineHeight: 1, color: '#fff' }}>
+          {word('Avícola', .5)}<span style={{ color: 'var(--or)' }}>{word('Mi Chacra', .7)}</span></h1>
+        <R i={4} y={16}><p style={{ color: '#d6d3d1', fontSize: 'clamp(14px,2.4vh,22px)' }}>Implementación de un Sistema de Gestión de la Calidad · ISO 9001:2015</p></R>
+        <R i={5} y={16}><div style={{ display: 'flex', gap: 10, alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap' }}>
+          <span className="chip" style={{ background: '#ff6b00', color: '#fff', border: 0 }}>{C.MATERIA}</span>
+          <span style={{ color: '#a8a29e', fontSize: 'clamp(12px,1.9vh,17px)' }}>Profesores: <b style={{ color: '#fff' }}>{C.PROFESORES.join(' · ')}</b></span></div></R>
+        <div style={{ display: 'flex', gap: 'clamp(8px,1.2vw,16px)', flexWrap: 'wrap', justifyContent: 'center', marginTop: 8 }}>
+          {C.INTEGRANTES.map((n, i) => (
+            <motion.div key={n} initial={{ opacity: 0, y: 40, scale: .8 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 1.1 + i * .12, type: 'spring', stiffness: 140, damping: 14 }}
+              whileHover={{ y: -8, scale: 1.06 }} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 16px 8px 8px', borderRadius: 99, background: '#1c1917', border: '1px solid #44403c', color: '#fff', fontWeight: 600, fontSize: 'clamp(12px,1.9vh,17px)' }}>
+              <span style={{ width: 34, height: 34, borderRadius: '50%', background: 'linear-gradient(135deg,#ff6b00,#ffb347)', display: 'grid', placeItems: 'center', font: '800 14px var(--hd)' }}>{n.split(' ').map(w => w[0]).slice(0, 2).join('')}</span>{n}</motion.div>))}
+        </div>
+        <motion.span animate={{ opacity: [.3, 1, .3], x: [0, 8, 0] }} transition={{ duration: 2, repeat: Infinity }} style={{ color: '#a8a29e', fontSize: 'clamp(11px,1.7vh,15px)', marginTop: 8 }}>Presioná → para comenzar</motion.span>
+      </div>
+    </div>
+  )
+}
+
 function Problem() {
   return (
     <div className="body" style={{ flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
@@ -411,7 +451,7 @@ const Closing = () => (
   </div>
 )
 
-const VIEWS = { problem: Problem, cover: Cover, qr: QR, company: Company, processmap: ProcessMap, foda: Foda, risks: Risks, policy: Policy, zoom: Zoom, bpmn: Bpmn, people: People, supplier: Supplier, survey: Survey, audit: Audit, findings: Findings, rootcause: RootCause, actions: Actions, video: Video, closing: Closing }
+const VIEWS = { intro: Intro, problem: Problem, cover: Cover, qr: QR, company: Company, processmap: ProcessMap, foda: Foda, risks: Risks, policy: Policy, zoom: Zoom, bpmn: Bpmn, people: People, supplier: Supplier, survey: Survey, audit: Audit, findings: Findings, rootcause: RootCause, actions: Actions, video: Video, closing: Closing }
 
 /* ---------- app ---------- */
 export default function App() {
@@ -453,12 +493,12 @@ export default function App() {
         </motion.section>
       </AnimatePresence>
 
-      <div className="stage-pill">{['P', 'H', 'V', 'A'].map(k => <span key={k} className={s.stage === k ? 'on' : ''} style={s.stage === k ? { background: STAGES[k].color } : undefined} onClick={() => setMap(true)} title={STAGES[k].name}>{k}</span>)}</div>
-      <div className="brand" style={{ color: dark ? '#fff' : 'var(--ink)' }}><Logo h={44} /></div>
+      {s.type !== 'intro' && <div className="stage-pill">{['P', 'H', 'V', 'A'].map(k => <span key={k} className={s.stage === k ? 'on' : ''} style={s.stage === k ? { background: STAGES[k].color } : undefined} onClick={() => setMap(true)} title={STAGES[k].name}>{k}</span>)}</div>}
+      {s.type !== 'intro' && <div className="brand" style={{ color: dark ? '#fff' : 'var(--ink)' }}><Logo h={44} /></div>}
 
       <div className="hud" style={{ color: dark ? '#fff' : undefined }}>
         <button className="btn" onClick={() => go(c => c - 1)} aria-label="Anterior">←</button>
-        <div className="dots">{SLIDES.map((x, i) => <button key={x.id} title={`${x.id}. ${x.label}`} className={'dot' + (i === idx ? ' on' : '')} onClick={() => go(i)} />)}</div>
+        <div className="dots">{SLIDES.map((x, i) => <button key={x.id} title={`${i + 1}. ${x.label}`} className={'dot' + (i === idx ? ' on' : '')} onClick={() => go(i)} />)}</div>
         <button className="btn txt" onClick={() => setMap(true)}>Mapa PHVA</button>
         <button className="btn" onClick={() => go(c => c + 1)} aria-label="Siguiente">→</button>
       </div>

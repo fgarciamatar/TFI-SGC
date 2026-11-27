@@ -5,6 +5,9 @@ export const SURVEY_URL = 'https://forms.gle/COMPLETAR' // <- pegá acá el link
 export const VIDEO_SRC = './chacrachat.mp4' // video local en /public
 export const INTEGRANTES = ['Arnedo Mateo', 'Alderete Geronimo', 'Garcia Matar Francisco', 'Redel Tadeo', 'Soto Juan Ignacio']
 
+export const MATERIA = 'Sistema de Gestión de la Calidad'
+export const PROFESORES = ['Profesor/a 1', 'Profesor/a 2'] // <- completá los nombres de los profesores
+
 export const STAGES = {
   P: { name: 'Planificar', color: '#ff6b00', pts: 'Puntos 1 a 7 y 9', items: ['Contexto y partes interesadas', 'Riesgos y oportunidades', 'Política y objetivos'] },
   H: { name: 'Hacer', color: '#f59e0b', pts: 'Puntos 8, 11 a 14', items: ['Gestión de ventas', 'Personas', 'Proveedor crítico'] },
@@ -93,6 +96,7 @@ export const SURVEY_DIMS = [
 // ============ DIAPOSITIVAS ============
 // stage: P/H/V/A/null · type: componente que la dibuja
 export const SLIDES = [
+  { id: 0, type: 'intro', stage: null, dark: true, label: 'Presentación del grupo' },
   { id: 1, type: 'problem', stage: null, dark: true, label: 'El problema' },
   { id: 2, type: 'cover', stage: null, label: 'Portada y mapa PHVA' },
   { id: 3, type: 'qr', stage: null, label: 'Encuesta QR' },
