@@ -1,0 +1,469 @@
+import { useState, useEffect, useCallback, useRef } from 'react'
+import { motion, AnimatePresence, animate } from 'framer-motion'
+import { QRCodeSVG } from 'qrcode.react'
+import * as C from './content.js'
+
+const { STAGES, SLIDES } = C
+const EASE = [0.16, 1, 0.3, 1]
+
+/* ---------- helpers ---------- */
+const R = ({ i = 0, children, className = '', style, y = 36, x = 0, scale = 1 }) => (
+  <motion.div className={className} style={style}
+    initial={{ opacity: 0, y, x, scale: scale === 1 ? 1 : 0.85 }}
+    animate={{ opacity: 1, y: 0, x: 0, scale: 1 }}
+    transition={{ duration: 0.9, delay: 0.25 + i * 0.12, ease: EASE }}>{children}</motion.div>
+)
+
+function Counter({ to, dec = 0, suffix = '', dur = 1.6, from = 0, delay = 0.4 }) {
+  const [v, setV] = useState(from)
+  useEffect(() => {
+    const c = animate(from, to, { duration: dur, delay, ease: EASE, onUpdate: (n) => setV(n) })
+    return () => c.stop()
+  }, [to])
+  return <>{v.toFixed(dec).replace('.', ',')}{suffix}</>
+}
+
+function Logo({ h = 44 }) {
+  const [err, setErr] = useState(false)
+  return err
+    ? <b className="hd" style={{ color: 'var(--or)', fontSize: h * 0.5 }}>MI CHACRA</b>
+    : <img src={C.LOGO} alt="Avícola Mi Chacra" style={{ height: h }} onError={() => setErr(true)} crossOrigin="anonymous" />
+}
+
+function Head({ stage, kicker, title, wide }) {
+  const s = stage && STAGES[stage]
+  return (
+    <div>
+      <R><span className="kicker">{stage && <i style={{ background: s.color }}>{stage}</i>}{kicker}</span></R>
+      <R i={1}><h1 className={'title' + (wide ? ' wide' : '')}>{title}</h1></R>
+    </div>
+  )
+}
+
+const Blobs = ({ dark }) => (<>
+  <motion.div className="blob" style={{ width: 460, height: 460, background: '#ff6b00', top: -140, right: -120, opacity: dark ? .28 : .22 }}
+    animate={{ x: [0, -40, 0], y: [0, 50, 0] }} transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }} />
+  <motion.div className="blob" style={{ width: 340, height: 340, background: '#ffb347', bottom: -120, left: -80, opacity: dark ? .15 : .25 }}
+    animate={{ x: [0, 50, 0], y: [0, -40, 0] }} transition={{ duration: 17, repeat: Infinity, ease: 'easeInOut' }} />
+</>)
+
+/* ---------- mapa PHVA ---------- */
+function PhvaMap({ active, size = 520, onlyActive }) {
+  const pos = { P: [0, 0], H: [1, 0], V: [1, 1], A: [0, 1] }
+  const keys = ['P', 'H', 'V', 'A']
+  return (
+    <div style={{ position: 'relative', width: size, maxWidth: '100%', aspectRatio: '1', display: 'grid', gridTemplate: '1fr 1fr/1fr 1fr', gap: 12 }}>
+      {keys.map((k, n) => {
+        const s = STAGES[k]; const on = !active || active === k
+        const pts = C.POINTS.filter(p => p[1] === k)
+        return (
+          <motion.div key={k} initial={{ opacity: 0, scale: .6, rotate: -8 }} animate={{ opacity: on ? 1 : .28, scale: active === k ? 1.04 : 1, rotate: 0 }}
+            transition={{ duration: .8, delay: .15 + n * .12, ease: EASE }}
+            style={{ gridColumn: pos[k][0] + 1, gridRow: pos[k][1] + 1, background: s.color, color: '#fff', borderRadius: 28, padding: '5%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', boxShadow: active === k ? `0 0 0 5px #fff, 0 0 0 9px ${s.color}, 0 24px 50px ${s.color}66` : '0 10px 30px #0002', zIndex: active === k ? 3 : 1 }}>
+            <div><div className="hd" style={{ fontSize: size * .17, fontWeight: 900, lineHeight: .9 }}>{k}</div>
+              <div className="hd" style={{ fontWeight: 700, fontSize: size * .052 }}>{s.name}</div></div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, justifyContent: pos[k][0] ? 'flex-end' : 'flex-start' }}>
+              {pts.map(([n2], j) => (
+                <motion.span key={n2} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: .5 + n * .12 + j * .05, type: 'spring', stiffness: 400, damping: 14 }}
+                  style={{ width: size * .062, height: size * .062, borderRadius: '50%', background: '#fff', color: s.color, display: 'grid', placeItems: 'center', font: `800 ${size * .028}px var(--hd)` }}>{n2}</motion.span>
+              ))}
+            </div>
+          </motion.div>
+        )
+      })}
+      <motion.div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', pointerEvents: 'none', zIndex: 5 }}
+        initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: .9, type: 'spring' }}>
+        <motion.div animate={{ rotate: 360 }} transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}
+          style={{ width: size * .15, height: size * .15, borderRadius: '50%', background: '#fff', boxShadow: '0 8px 30px #0003', display: 'grid', placeItems: 'center', fontSize: size * .09, color: 'var(--or)' }}>⟳</motion.div>
+      </motion.div>
+    </div>
+  )
+}
+
+/* ---------- diapositivas ---------- */
+function Problem() {
+  return (
+    <div className="body" style={{ flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center' }}>
+      <R><span className="kicker">Auditoría de diagnóstico A00/2026 · 3 de 20 pedidos</span></R>
+      <motion.div className="big" initial={{ scale: .5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 1.2, ease: EASE, delay: .2 }}>
+        <Counter to={15} suffix=" %" />
+      </motion.div>
+      <R i={3}><p className="hd" style={{ fontSize: 'clamp(20px,4vh,44px)', fontWeight: 700, maxWidth: '22ch', margin: '0 auto' }}>de los pedidos salen con <span style={{ color: 'var(--or)' }}>error de precio</span></p></R>
+      <R i={5}><div style={{ marginTop: 28, display: 'flex', gap: 14, justifyContent: 'center', alignItems: 'center' }}>
+        <span className="chip" style={{ background: '#ff6b0022', color: '#ffb27a', border: 0, fontSize: 'clamp(14px,2.4vh,22px)' }}>Meta: ≤ 2 %</span>
+        <span style={{ color: '#a8a29e', fontSize: 'clamp(13px,2vh,18px)' }}>Punto 15.7</span></div></R>
+    </div>
+  )
+}
+
+function Cover() {
+  return (
+    <div className="body grid2">
+      <div>
+        <R><Logo h={70} /></R>
+        <R i={1}><span className="kicker" style={{ marginTop: 22 }}>Trabajo Final Integrador · Sistema de Gestión de la Calidad</span></R>
+        <R i={2}><h1 className="title wide" style={{ fontSize: 'clamp(30px,7vh,76px)' }}>Avícola <em>Mi Chacra</em><br />ISO 9001:2015</h1></R>
+        <R i={3}><p style={{ color: 'var(--muted)', fontSize: 'clamp(14px,2.2vh,20px)', marginBottom: 18 }}>Un ciclo PHVA completo sobre el proceso Gestión de ventas</p></R>
+        <R i={4}><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{C.INTEGRANTES.map(n => <span className="chip" key={n}>{n}</span>)}</div></R>
+      </div>
+      <div style={{ display: 'grid', placeItems: 'center' }}><PhvaMap size={Math.min(520, typeof window !== 'undefined' ? window.innerHeight * .62 : 480)} /></div>
+    </div>
+  )
+}
+
+function QR() {
+  return (
+    <div className="body grid2">
+      <div>
+        <Head kicker="Participá" title={<>Respondan como si fueran <em>clientes</em></>} />
+        <R i={3}><p style={{ color: 'var(--grey)', fontSize: 'clamp(15px,2.6vh,24px)', maxWidth: '30ch' }}>Escaneen el QR: los resultados los vemos más adelante, en <b style={{ color: STAGES.V.color }}>Verificar</b>.</p></R>
+      </div>
+      <div style={{ display: 'grid', placeItems: 'center' }}>
+        <motion.div initial={{ scale: .3, rotate: -20, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 120, damping: 12, delay: .4 }}
+          style={{ background: '#fff', padding: 'clamp(14px,3vh,30px)', borderRadius: 32, boxShadow: '0 30px 70px #ff6b0033', animation: 'pulse 2.4s infinite' }}>
+          <QRCodeSVG value={C.SURVEY_URL} size={Math.min(380, typeof window !== 'undefined' ? window.innerHeight * .5 : 340)} fgColor="#0c0a09" level="M" />
+        </motion.div>
+      </div>
+    </div>
+  )
+}
+
+const Cards = ({ items, cols = 3 }) => (
+  <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols},1fr)`, gap: 'clamp(10px,1.6vw,20px)', width: '100%' }}>
+    {items.map((c, i) => (
+      <R key={i} i={2 + i}><motion.div className="card" style={{ height: '100%' }} whileHover={{ rotate: -1 }}>
+        <div style={{ fontSize: 'clamp(24px,4vh,40px)' }}>{c.icon}</div><h3>{c.t}</h3><p>{c.d}</p>
+      </motion.div></R>
+    ))}
+  </div>
+)
+
+const Company = () => (
+  <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+    <Head stage="P" kicker="Bloque 1 · Cláusulas 4.1, 4.2 y 4.4" title={<>Quiénes somos y <em>qué hacemos</em></>} />
+    <div className="body" style={{ alignItems: 'center' }}>
+      <Cards cols={3} items={[
+        { icon: '🐔', t: 'Qué hace', d: 'Abastece, almacena en cadena de frío y distribuye pollo, derivados y huevos. 8 años en Tucumán.' },
+        { icon: '🚚', t: 'Cómo se abastece', d: 'Un único proveedor: Eduardo Stertz e Hijos S.R.L. (Viale, Entre Ríos). Reposición diaria.' },
+        { icon: '🏪', t: 'A quién le vende', d: 'Carnicerías, pollerías, supermercados, comercios gastronómicos y hogares: 300 a 350 clientes activos.' },
+        { icon: '👥', t: 'Cuánta gente trabaja', d: '20 personas: 2 socios y 18 colaboradores, en dos turnos (06:30–14:30 y 14:30–21:30).' },
+        { icon: '🚛', t: 'Flota propia', d: '6 vehículos: 5 camiones térmicos y 1 utilitario.' },
+        { icon: '❄️', t: 'Compromiso', d: 'Cadena de frío de 0 a 4 °C desde la recepción hasta la entrega.' },
+      ]} />
+    </div>
+  </div>
+)
+
+const ProcessMap = () => {
+  const row = (label, items, c, o) => (
+    <R i={o} style={{ width: '100%' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '110px 1fr', gap: 10, alignItems: 'stretch', marginBottom: 10 }}>
+        <div style={{ background: c, color: '#fff', borderRadius: 16, display: 'grid', placeItems: 'center', font: '800 clamp(11px,1.8vh,16px) var(--hd)', textAlign: 'center', padding: 8 }}>{label}</div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{items.map(t => (
+          <motion.div key={t} whileHover={{ y: -4 }} style={{ flex: '1 1 110px', padding: 'clamp(8px,1.4vh,14px)', borderRadius: 14, background: t === 'Gestión de ventas' ? 'var(--or)' : '#fff', color: t === 'Gestión de ventas' ? '#fff' : 'var(--ink2)', border: '1px solid var(--bd)', fontWeight: 700, fontSize: 'clamp(11px,1.7vh,15px)', textAlign: 'center', animation: t === 'Gestión de ventas' ? 'pulse 2s infinite' : 'none' }}>{t}</motion.div>))}</div>
+      </div></R>)
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+      <Head stage="P" kicker="Bloque 1 · Cláusulas 4.2 y 4.4" title={<>Dónde vive <em>Gestión de ventas</em></>} wide />
+      <div className="body grid2" style={{ gridTemplateColumns: '1.8fr 1fr' }}>
+        <div>
+          {row('Estratégicos', ['Cumplimiento legal', 'Plan de Calidad', 'Planificación de compras', 'Planificación estratégica'], '#44403c', 2)}
+          {row('Operativos', ['Recepción', 'Control y almacenamiento', 'Gestión de ventas', 'Logística y distribución', 'Postventa'], 'var(--or)', 3)}
+          {row('Apoyo', ['Control de stock', 'Administración y finanzas', 'Rendición de cuentas'], '#78716c', 4)}
+          {row('Gestión', ['Gestión de no conformidades'], '#0ea5a4', 5)}
+        </div>
+        <R i={5}><div className="card"><h3>Partes interesadas</h3>
+          <ul className="list" style={{ marginTop: 10 }}>{['Propietarios y Dirección', 'Empleados (18)', 'Clientes: minoristas, medianos y mayoristas', 'Consumidores finales', 'Proveedor principal', 'Organismos de control (SENASA, Bromatología)'].map(t => <li key={t}>{t}</li>)}</ul></div></R>
+      </div>
+    </div>
+  )
+}
+
+const Foda = () => {
+  const q = [['F', 'Fortalezas', '#16a34a'], ['D', 'Debilidades', '#ea580c'], ['O', 'Oportunidades', '#0ea5a4'], ['A', 'Amenazas', '#78716c']]
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+      <Head stage="P" kicker="Bloque 1 · FODA" title={<>Lo que <em>después</em> se vuelve riesgo</>} wide />
+      <div className="body" style={{ alignItems: 'center' }}><div className="swot">
+        {q.map(([k, n, c], i) => (
+          <R key={k} i={2 + i} y={0} x={i % 2 ? 60 : -60}><motion.div className="q" style={{ background: c, height: '100%' }} whileHover={{ scale: 1.03 }}>
+            <h3><span style={{ fontSize: '1.6em', opacity: .5, marginRight: 8 }}>{k}</span>{n}</h3>
+            <ul>{C.FODA[k].map(t => <li key={t}>{t}</li>)}</ul></motion.div></R>))}
+      </div></div>
+    </div>
+  )
+}
+
+const Risks = () => {
+  const tone = (p, i) => { const s = p * i; return s >= 6 ? '#ef444433' : s >= 3 ? '#f59e0b33' : '#16a34a2a' }
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+      <Head stage="P" kicker="Bloque 2 · Cláusula 6.1 · Riesgo = P × I" title={<>Riesgos y <em>oportunidades</em></>} />
+      <div className="body grid2" style={{ gridTemplateColumns: 'auto 1fr', justifyItems: 'start', gap: 'clamp(20px,4vw,60px)' }}>
+        <R i={2}><div style={{ display: 'flex', gap: 10 }}>
+          <div className="hd" style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)', color: 'var(--muted)', fontWeight: 700, textAlign: 'center' }}>PROBABILIDAD →</div>
+          <div><div className="risk">
+            {[3, 2, 1].flatMap(p => [1, 2, 3].map(i => <div key={p + '-' + i} className="c" style={{ background: tone(p, i) }} />))}
+            {C.RISKS.map((r, n) => (
+              <motion.div key={r.id} className="rk" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 1 + n * .2, type: 'spring' }}
+                style={{ left: `calc(${(r.i - .5) * 33.3}% + ${r.dx}px)`, top: `${(3 - r.p + .5) * 33.3}%`, background: 'var(--or)', animationDelay: n * .4 + 's' }}>{r.id}</motion.div>))}
+          </div><div className="hd" style={{ textAlign: 'center', color: 'var(--muted)', fontWeight: 700, marginTop: 6 }}>IMPACTO →</div></div></div></R>
+        <div style={{ display: 'grid', gap: 12, width: '100%' }}>
+          <R i={3}><div className="card" style={{ padding: '14px 18px' }}><h3>Riesgos y tratamiento</h3>
+            {C.RISK_TXT.map(([a, b]) => <p key={a} style={{ margin: '5px 0', fontSize: 'clamp(12px,1.9vh,17px)' }}><b>{a}</b><br /><span style={{ color: 'var(--or-h)' }}>→ {b}</span></p>)}</div></R>
+          <R i={4}><div className="card" style={{ padding: '14px 18px', borderColor: '#0ea5a4' }}><h3 style={{ color: '#0ea5a4' }}>Oportunidades</h3>
+            <ul className="list" style={{ marginTop: 6 }}>{C.OPORT.map(t => <li key={t} style={{ fontSize: 'clamp(12px,1.9vh,17px)' }}>{t}</li>)}</ul></div></R>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const Policy = () => (
+  <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+    <Head stage="P" kicker="Bloque 3 · Cláusulas 5.2 y 6.2" title={<>Política y <em>objetivos SMART</em></>} />
+    <div className="body grid2" style={{ gridTemplateColumns: '1fr 1.7fr', alignItems: 'center' }}>
+      <R i={2}><div className="card" style={{ background: 'var(--or)', color: '#fff', border: 0 }}>
+        <h3 style={{ color: '#fff' }}>Política de la Calidad</h3>
+        <ul className="list" style={{ marginTop: 10 }}>{C.POLITICA.map(t => <li key={t} style={{ color: '#fff', fontSize: 'clamp(12px,1.9vh,17px)' }}>{t}</li>)}</ul></div></R>
+      <R i={3}><table className="tbl" style={{ borderSpacing: '0 6px' }}><thead><tr><th>Objetivo</th><th>Indicador</th><th>Meta</th><th>Resp.</th></tr></thead><tbody>
+        {C.OBJETIVOS.map((o, i) => <motion.tr key={i} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: .7 + i * .12, ease: EASE, duration: .8 }}>
+          <td style={{ padding: '8px 14px', fontSize: 'clamp(11px,1.8vh,16px)' }}><b>{o.n}</b></td><td style={{ padding: '8px 14px', fontSize: 'clamp(11px,1.8vh,16px)' }}>{o.ind}</td><td className="ac" style={{ padding: '8px 14px', fontSize: 'clamp(11px,1.8vh,16px)' }}>{o.meta}</td><td style={{ padding: '8px 14px', fontSize: 'clamp(11px,1.8vh,16px)' }}>{o.resp}</td></motion.tr>)}</tbody></table></R>
+    </div>
+  </div>
+)
+
+const Zoom = () => (
+  <div className="body grid2">
+    <div><Head stage="H" kicker="Bloque 4 · Cláusulas 4.4 y 8.2" title={<>¿Por qué <em>Gestión de ventas</em>?</>} />
+      <R i={2}><p style={{ fontSize: 'clamp(15px,2.4vh,22px)', color: 'var(--grey)', maxWidth: '34ch' }}>Es donde <b>nace el pedido</b>: de acá dependen la facturación, la hoja de ruta y el reparto. Los precios se cargaban a mano y había cambios de último momento.</p></R></div>
+    <div style={{ display: 'grid', gap: 16 }}>
+      {[['🧑‍💼', '2 vendedores', 'WhatsApp Web y teléfono, de 8 a 14 h. Registran en una planilla Excel.'], ['🤖', 'Agente de IA', 'Pedidos de lunes a sábado de 06:30 a 18 h; consultas las 24 h. Conectado al stock y los precios.']].map(([e, t, d], i) => (
+        <R key={t} i={3 + i} x={60} y={0}><motion.div className="card" style={{ display: 'flex', gap: 18, alignItems: 'center' }} whileHover={{ x: -8 }}>
+          <span style={{ fontSize: 'clamp(30px,6vh,56px)' }}>{e}</span><div><h3>{t}</h3><p>{d}</p></div></motion.div></R>))}
+    </div>
+  </div>
+)
+
+const Bpmn = () => (
+  <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+    <Head stage="H" kicker="Bloque 4 · PO-VTA-01 · PR-VTA-01" title={<>El proceso, <em>paso a paso</em></>} />
+    <div className="body" style={{ flexDirection: 'column', justifyContent: 'center', gap: 22 }}>
+      <div className="flow" style={{ gap: 8 }}>{C.BPMN.map((s, i) => (
+        <R key={s} i={2 + i * .6} y={0} x={-30} style={{ flex: '1 1 120px', display: 'flex' }}><motion.div className="step" style={{ minWidth: 0, width: '100%', padding: '10px 8px', fontSize: 'clamp(11px,1.6vh,15px)' }} whileHover={{ y: -6, borderColor: 'var(--or)' }}><b style={{ width: 28, height: 28 }}>{i + 1}</b>{s}</motion.div></R>))}</div>
+      <R i={9}><div><div className="kicker" style={{ marginBottom: 10 }}>5 indicadores del proceso</div>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>{C.INDICADORES.map(t => <span className="chip" key={t}>{t}</span>)}</div></div></R>
+    </div>
+  </div>
+)
+
+const People = () => (
+  <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+    <Head stage="H" kicker="Bloque 5 · Cláusulas 7.1.2, 7.2 y 7.3" title={<>Las <em>personas</em> del proceso</>} />
+    <div className="body grid2" style={{ gridTemplateColumns: '1.3fr 1fr', alignItems: 'center' }}>
+      <R i={2}><div className="card"><h3>Organigrama · 20 personas</h3>
+        <div style={{ display: 'grid', justifyItems: 'center', gap: 10, marginTop: 14 }}>
+          <span className="chip" style={{ background: 'var(--or)', color: '#fff' }}>Dirección General (2 socios)</span>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>{['Enc. Gral. Administrativa', 'Enc. de Ventas', 'Enc. de Facturación', 'Tesoreros (2)', 'Enc. Recepción y Cámaras'].map(t => <span className="chip" key={t}>{t}</span>)}</div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>{['Vendedores (2)', 'Choferes (5)', 'Ayudantes de reparto (5)'].map(t => <span className="chip" key={t} style={{ background: '#fff' }}>{t}</span>)}</div></div>
+      </div></R>
+      <div style={{ display: 'grid', gap: 14 }}>
+        <R i={3}><div className="card"><h3>Ficha de puesto · Vendedor</h3><p>Toma de pedidos por WhatsApp y teléfono, aplica el PR-VTA-01, completa la planilla de pedidos y atiende la Postventa.</p></div></R>
+        <R i={4}><div className="card" style={{ borderColor: 'var(--or)' }}><h3>Capacitación detectada</h3><p><b>CAP-01</b> Uso de ChacraChat (dic-2026) · <b>CAP-03</b> Registros y trazabilidad (feb-2027). Eficacia ≥ 80 %.</p></div></R>
+      </div>
+    </div>
+  </div>
+)
+
+const Supplier = () => (
+  <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+    <Head stage="H" kicker="Bloque 6 · Cláusula 8.4 · recortable" title={<>El <em>proveedor crítico</em></>} />
+    <div className="body" style={{ alignItems: 'center' }}><Cards cols={4} items={[
+      { icon: '🏭', t: 'Eduardo Stertz e Hijos S.R.L.', d: 'Viale, Entre Ríos. Único proveedor de pollo y derivados: cumple los 4 criterios de criticidad.' },
+      { icon: '📋', t: 'Requisitos', d: 'Producto fresco a 0–4 °C sin salmuera, trazabilidad (romaneo y DTE) y abastecimiento diario.' },
+      { icon: '🔍', t: 'Control en recepción', d: 'Romaneo, temperatura y estado de cajas. Fallas en el registro REG-PRO-02.' },
+      { icon: '⭐', t: 'Evaluación semestral', d: '5 criterios ponderados (calidad 30 %). Aprobado: 85 % o más.' }]} /></div>
+  </div>
+)
+
+function Survey() {
+  const [dims, setDims] = useState(C.SURVEY_DIMS)
+  const isc = dims.reduce((a, d) => a + d.w * ((d.v - 1) / 4 * 100), 0)
+  const meta = 85, ok = isc >= meta
+  const R_ = 80, circ = 2 * Math.PI * R_
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+      <Head stage="V" kicker="Bloque 7 · Cláusula 9.1.2" title={<>Satisfacción del cliente: <em>ISC</em></>} wide />
+      <div className="body grid2" style={{ gridTemplateColumns: '1.3fr 1fr' }}>
+        <div style={{ display: 'grid', gap: 12 }}>
+          {dims.map((d, i) => (
+            <R key={d.k} i={2 + i} x={-40} y={0}><div className="card" style={{ padding: '12px 18px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: 'clamp(13px,2vh,18px)' }}><span>{d.k} <small style={{ color: 'var(--muted)' }}>· peso {Math.round(d.w * 100)} %</small></span><span style={{ color: 'var(--or)' }}>{d.v.toFixed(1)} / 5</span></div>
+              <input type="range" min="1" max="5" step="0.1" value={d.v} style={{ width: '100%', accentColor: '#ff6b00' }}
+                onChange={e => setDims(dims.map((x, j) => j === i ? { ...x, v: +e.target.value } : x))} />
+            </div></R>))}
+          <span className="hint" style={{ justifySelf: 'start' }}>Demostración del método, no una medición real · ajustá los promedios con las respuestas del QR</span>
+        </div>
+        <R i={4} scale={.85}><div className="card" style={{ display: 'grid', placeItems: 'center', textAlign: 'center' }}>
+          <svg viewBox="0 0 200 200" width="min(100%,32vh)"><circle cx="100" cy="100" r={R_} fill="none" stroke="#e7e5e4" strokeWidth="16" />
+            <motion.circle cx="100" cy="100" r={R_} fill="none" stroke={ok ? '#16a34a' : '#ff6b00'} strokeWidth="16" strokeLinecap="round" transform="rotate(-90 100 100)"
+              strokeDasharray={circ} initial={{ strokeDashoffset: circ }} animate={{ strokeDashoffset: circ * (1 - isc / 100) }} transition={{ duration: 1.2, ease: EASE }} />
+            <text x="100" y="108" textAnchor="middle" fontSize="38" fontWeight="900" style={{ fontFamily: 'Outfit, sans-serif' }} fill="#1c1917">{isc.toFixed(0)}%</text></svg>
+          <h3>ISC = Σ peso × índice</h3><p style={{ fontSize: 'clamp(11px,1.7vh,15px)', color: 'var(--muted)' }}>Índice = (promedio − 1) / 4 × 100 · muestra mínima: 76 respuestas</p>
+          <motion.span className="chip" animate={{ scale: [1, 1.08, 1] }} key={ok} style={{ marginTop: 8, background: ok ? '#dcfce7' : 'var(--or-l)', color: ok ? '#15803d' : 'var(--or-h)' }}>{ok ? '✔ Cumple' : '✘ No cumple'} la meta ≥ {meta} %</motion.span></div></R>
+      </div>
+    </div>
+  )
+}
+
+const Audit = () => (
+  <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+    <Head stage="V" kicker="Bloque 8 · Cláusula 9.2 · ISO 19011" title={<>Cómo <em>auditamos</em></>} />
+    <div className="body" style={{ flexDirection: 'column', gap: 22, justifyContent: 'center' }}>
+      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 0 }}>
+        {[['A00', 'Diagnóstico · 10/11/2026'], ['A01', 'Completa · 13 y 14/04/2027'], ['A02', 'Seguimiento · 12/10/2027']].map(([a, d], i) => (<div key={a} style={{ display: 'flex', alignItems: 'flex-start', flex: 1 }}>
+          <R i={2 + i * 2} scale={.5}><div style={{ textAlign: 'center' }}><motion.div style={{ margin: '0 auto', width: 'clamp(64px,11vh,100px)', height: 'clamp(64px,11vh,100px)', borderRadius: '50%', background: i === 0 ? 'var(--or)' : '#fff', color: i === 0 ? '#fff' : 'var(--ink)', border: '3px solid var(--or)', display: 'grid', placeItems: 'center', font: '800 clamp(18px,3vh,28px) var(--hd)' }} whileHover={{ scale: 1.15 }}>{a}</motion.div>
+            <div style={{ marginTop: 6, fontSize: 'clamp(11px,1.7vh,15px)', fontWeight: 600, maxWidth: 150 }}>{d}</div></div></R>
+          {i < 2 && <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: .7 + i * .3, duration: .8 }} style={{ flex: 1, height: 4, marginTop: 'clamp(30px,5.2vh,48px)', background: 'var(--or)', transformOrigin: 'left', borderRadius: 4 }} />}</div>))}
+      </div>
+      <Cards cols={3} items={[{ icon: '🧑‍⚖️', t: 'Equipo auditor independiente', d: 'Auditora líder: Enc. Gral. Administrativa. Acompañante: Enc. de Recepción y Cámaras. Ninguno toma pedidos ni factura.' }, { icon: '☑️', t: 'Lista LV-VTA-01', d: '28 preguntas sobre PR-VTA-01, ISO 9001 y requisitos legales y del cliente.' }, { icon: '🎯', t: 'Muestra de A00', d: '20 pedidos del 2 al 7 de nov: 10 de vendedores y 10 del agente de IA.' }]} />
+    </div>
+  </div>
+)
+
+const Findings = () => (
+  <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+    <Head stage="V" kicker="Bloque 8 · Auditoría A00/2026" title={<>Qué <em>encontramos</em></>} />
+    <div className="body grid2" style={{ gridTemplateColumns: '1fr 1.5fr' }}>
+      <R i={2} scale={.8}><div className="card" style={{ textAlign: 'center', background: 'var(--ink)', color: '#fff' }}>
+        <div className="big" style={{ fontSize: 'clamp(70px,20vh,200px)' }}><Counter to={15} suffix="%" /></div><p style={{ color: '#d6d3d1' }}>de pedidos con error de precio (3 de 20) · meta ≤ 2 %</p></div></R>
+      <div style={{ display: 'grid', gap: 12 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 10 }}>
+          {[['Conformes', '13', '#16a34a'], ['NC mayor', '1', '#ef4444'], ['NC menor', '7', '#f59e0b'], ['Observ.', '7', '#0ea5a4']].map(([t, n, c], i) => (
+            <R key={t} i={3 + i} y={30}><div className="card" style={{ padding: '12px 10px', textAlign: 'center' }}>
+              <div className="hd" style={{ fontSize: 'clamp(28px,5vh,48px)', fontWeight: 900, color: c }}>{n}</div><p style={{ fontSize: 'clamp(11px,1.7vh,15px)' }}>{t}</p></div></R>))}
+        </div>
+        <R i={7}><div className="card">
+          <h3>Pedidos con algún error</h3>
+          {[['Vendedores (Excel)', 50, '5 de 10', 'var(--or)'], ['Agente de IA', 0, '0 de 10', '#16a34a']].map(([n, v, t, c]) => (
+            <div key={n} style={{ margin: '10px 0' }}><div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: 'clamp(12px,1.9vh,17px)' }}><span>{n}</span><span style={{ color: c }}>{t} · {v} %</span></div>
+              <div style={{ height: 14, background: '#e7e5e4', borderRadius: 99, overflow: 'hidden' }}><motion.div initial={{ width: 0 }} animate={{ width: Math.max(v, 1.5) + '%' }} transition={{ delay: 1.4, duration: 1.2, ease: EASE }} style={{ height: '100%', background: c, borderRadius: 99 }} /></div></div>))}
+          <p style={{ marginTop: 6 }}>Los errores nacen en la carga manual de la planilla.</p></div></R>
+      </div>
+    </div>
+  </div>
+)
+
+const RootCause = () => (
+  <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+    <Head stage="A" kicker="Bloque 9 · Cláusula 10.2" title={<>Los <em>5 porqués</em> hasta la raíz</>} />
+    <div className="body" style={{ flexDirection: 'column', justifyContent: 'center', gap: 8 }}>
+      {C.CINCO_PORQUES.map((t, i) => {
+        const last = i === C.CINCO_PORQUES.length - 1
+        return <R key={i} i={2 + i} x={-40 - i * 10} y={0}><motion.div style={{ marginLeft: `${i * 3}%`, padding: 'clamp(8px,1.5vh,14px) 20px', borderRadius: 16, background: last ? 'var(--or)' : '#fff', color: last ? '#fff' : 'var(--ink2)', border: '1px solid var(--bd)', fontWeight: 700, fontSize: 'clamp(12px,2vh,19px)', boxShadow: last ? '0 14px 36px #ff6b0055' : 'none' }} whileHover={{ x: 10 }}>{t}</motion.div></R>
+      })}
+      <R i={8}><div style={{ marginTop: 10 }}><div className="kicker" style={{ marginBottom: 8 }}>3 causas raíz de los 11 hallazgos</div>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>{C.CAUSAS.map(t => <span className="chip" key={t}>{t}</span>)}</div></div></R>
+    </div>
+  </div>
+)
+
+const Actions = () => (
+  <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+    <Head stage="A" kicker="Bloque 9 · Acción correctiva · ChacraChat" title={<>Hallazgo → acción → <em>verificación</em></>} wide />
+    <div className="body" style={{ alignItems: 'center' }}><R i={2} style={{ width: '100%' }}><table className="tbl" style={{ borderSpacing: '0 6px' }}><thead><tr><th>Hallazgo</th><th>Acción</th><th>Cómo se verifica</th></tr></thead><tbody>
+      {C.HALLAZGOS.map((h, i) => <motion.tr key={i} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .6 + i * .18, duration: .8, ease: EASE }}><td style={{ padding: '10px 14px', fontSize: 'clamp(11px,1.8vh,16px)' }}>{h.h}</td><td className="ac" style={{ padding: '10px 14px', fontSize: 'clamp(11px,1.8vh,16px)' }}>{h.a}</td><td style={{ padding: '10px 14px', fontSize: 'clamp(11px,1.8vh,16px)' }}>{h.v}</td></motion.tr>)}</tbody></table></R></div>
+  </div>
+)
+
+const Video = () => (
+  <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+    <Head stage="A" kicker="Bloque 10 · Evidencia en producción" title={<>ChacraChat <em>en funcionamiento</em></>} />
+    <div className="body grid2" style={{ gridTemplateColumns: '1.6fr 1fr', alignItems: 'stretch' }}>
+      <R i={2} scale={.9}>{C.VIDEO_SRC
+        ? <video src={C.VIDEO_SRC} controls playsInline preload="metadata" style={{ width: '100%', borderRadius: 24, background: '#000', maxHeight: '60vh' }} />
+        : <div style={{ aspectRatio: '16/9', borderRadius: 24, background: 'linear-gradient(135deg,#1c1917,#44403c)', display: 'grid', placeItems: 'center', color: '#fff', boxShadow: '0 24px 60px #0004' }}>
+          <div style={{ textAlign: 'center' }}><motion.div animate={{ scale: [1, 1.12, 1] }} transition={{ repeat: Infinity, duration: 1.8 }} style={{ width: 90, height: 90, borderRadius: '50%', background: 'var(--or)', display: 'grid', placeItems: 'center', fontSize: 38, margin: '0 auto 12px' }}>▶</motion.div>
+            <span className="hint">Poné tu video en /public y completá VIDEO_SRC en content.js</span></div></div>}</R>
+      <ol className="list" style={{ alignContent: 'center' }}>{C.VIDEO_PASOS.map((t, i) => <R key={t} i={3 + i} x={40} y={0}><li style={{ fontWeight: 600 }}>{t}</li></R>)}</ol>
+    </div>
+  </div>
+)
+
+const Closing = () => (
+  <div className="body grid2">
+    <div>
+      <R><span className="kicker">Bloque 11 · Cláusula 10.3</span></R>
+      <R i={1}><h1 className="title wide" style={{ color: '#fff' }}>El ciclo <em>se cerró</em>. La mejora sigue.</h1></R>
+      <R i={2}><div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
+        <div className="hd" style={{ fontSize: 'clamp(40px,10vh,100px)', fontWeight: 900, color: '#a8a29e', textDecoration: 'line-through' }}>15 %</div>
+        <motion.span animate={{ x: [0, 12, 0] }} transition={{ repeat: Infinity, duration: 1.5 }} style={{ fontSize: 'clamp(30px,6vh,60px)', color: 'var(--or)' }}>→</motion.span>
+        <div className="hd" style={{ fontSize: 'clamp(40px,10vh,100px)', fontWeight: 900, color: 'var(--or)' }}>≤ 2 %</div></div></R>
+      <R i={3}><span className="hint" style={{ background: '#ff6b0022', color: '#ffb27a' }}>Verificación en marzo de 2027 (nueva muestra de 20 pedidos) · auditoría A01: 13 y 14 de abril</span></R>
+      <R i={4}><p style={{ marginTop: 24, fontSize: 'clamp(18px,3vh,28px)', fontWeight: 700 }}>¡Gracias! ¿Preguntas?</p></R>
+    </div>
+    <div style={{ display: 'grid', placeItems: 'center' }}><PhvaMap size={Math.min(480, typeof window !== 'undefined' ? window.innerHeight * .58 : 440)} /></div>
+  </div>
+)
+
+const VIEWS = { problem: Problem, cover: Cover, qr: QR, company: Company, processmap: ProcessMap, foda: Foda, risks: Risks, policy: Policy, zoom: Zoom, bpmn: Bpmn, people: People, supplier: Supplier, survey: Survey, audit: Audit, findings: Findings, rootcause: RootCause, actions: Actions, video: Video, closing: Closing }
+
+/* ---------- app ---------- */
+export default function App() {
+  const [[idx, dir], setPos] = useState([0, 1])
+  const [map, setMap] = useState(false)
+  const touch = useRef(null)
+  const go = useCallback((n) => setPos(([c]) => {
+    const t = Math.max(0, Math.min(SLIDES.length - 1, typeof n === 'function' ? n(c) : n)); return [t, t >= c ? 1 : -1]
+  }), [])
+
+  useEffect(() => {
+    const h = (e) => {
+      if (['INPUT'].includes(e.target.tagName) && e.key.startsWith('Arrow')) return
+      if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(c => c + 1) }
+      else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) go(c => c - 1)
+      else if (e.key === 'Home') go(0); else if (e.key === 'End') go(SLIDES.length - 1)
+      else if (e.key.toLowerCase() === 'm') setMap(m => !m)
+      else if (e.key === 'Escape') setMap(false)
+      else if (e.key.toLowerCase() === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()
+    }
+    window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h)
+  }, [go])
+
+  const s = SLIDES[idx], View = VIEWS[s.type], dark = s.dark
+  const variants = {
+    enter: (d) => ({ x: d * 90 + '%', opacity: 0, scale: .94, filter: 'blur(12px)' }),
+    center: { x: 0, opacity: 1, scale: 1, filter: 'blur(0px)' },
+    exit: (d) => ({ x: d * -40 + '%', opacity: 0, scale: 1.04, filter: 'blur(12px)' }),
+  }
+  return (
+    <div className="deck" onTouchStart={e => touch.current = e.touches[0].clientX}
+      onTouchEnd={e => { const dx = e.changedTouches[0].clientX - touch.current; if (Math.abs(dx) > 60) go(c => c + (dx < 0 ? 1 : -1)) }}>
+      <div className="progress" style={{ width: ((idx + 1) / SLIDES.length * 100) + '%' }} />
+      <AnimatePresence initial={false} custom={dir} mode="popLayout">
+        <motion.section key={s.id} custom={dir} variants={variants} initial="enter" animate="center" exit="exit"
+          transition={{ duration: .85, ease: EASE }} className={'slide' + (dark ? ' dark' : '')}>
+          <Blobs dark={dark} />
+          <div style={{ position: 'relative', zIndex: 2, display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, paddingTop: 38 }}><View /></div>
+        </motion.section>
+      </AnimatePresence>
+
+      <div className="stage-pill">{['P', 'H', 'V', 'A'].map(k => <span key={k} className={s.stage === k ? 'on' : ''} style={s.stage === k ? { background: STAGES[k].color } : undefined} onClick={() => setMap(true)} title={STAGES[k].name}>{k}</span>)}</div>
+      <div className="brand" style={{ color: dark ? '#fff' : 'var(--ink)' }}><Logo h={44} /></div>
+
+      <div className="hud" style={{ color: dark ? '#fff' : undefined }}>
+        <button className="btn" onClick={() => go(c => c - 1)} aria-label="Anterior">←</button>
+        <div className="dots">{SLIDES.map((x, i) => <button key={x.id} title={`${x.id}. ${x.label}`} className={'dot' + (i === idx ? ' on' : '')} onClick={() => go(i)} />)}</div>
+        <button className="btn txt" onClick={() => setMap(true)}>Mapa PHVA</button>
+        <button className="btn" onClick={() => go(c => c + 1)} aria-label="Siguiente">→</button>
+      </div>
+
+      <AnimatePresence>{map && (
+        <motion.div className="mapov" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMap(false)}>
+          <div style={{ textAlign: 'center', color: '#fff' }}>
+            <PhvaMap size={Math.min(620, window.innerHeight * .78)} active={s.stage} />
+            <p style={{ marginTop: 14, color: '#a8a29e' }}>{s.stage ? `Estamos en ${STAGES[s.stage].name} · ` : ''}clic o Esc para cerrar</p></div>
+        </motion.div>)}</AnimatePresence>
+    </div>
+  )
+}
