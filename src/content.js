@@ -6,7 +6,7 @@ export const VIDEO_SRC = './chacrachat.mp4' // video local en /public
 export const INTEGRANTES = ['Arnedo Mateo', 'Alderete Geronimo', 'Garcia Matar Francisco', 'Redel Tadeo', 'Soto Juan Ignacio']
 
 export const MATERIA = 'Sistema de Gestión de la Calidad'
-export const PROFESORES = ['Profesor/a 1', 'Profesor/a 2'] // <- completá los nombres de los profesores
+export const PROFESORES = ['Solorzano Diana', 'Torres Juan']
 
 export const STAGES = {
   P: { name: 'Planificar', color: '#ff6b00', pts: 'Puntos 1 a 7 y 9', items: ['Contexto y partes interesadas', 'Riesgos y oportunidades', 'Política y objetivos'] },
