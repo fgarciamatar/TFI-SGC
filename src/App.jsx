@@ -2,6 +2,11 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence, animate } from 'framer-motion'
 import { QRCodeSVG } from 'qrcode.react'
 import * as C from './content.js'
+import { Egg, Truck, Store, Users, ShieldCheck, Snowflake, Factory, ClipboardList, SearchCheck, Star, Scale, ListChecks, Target, UserRound, Bot, Play, RefreshCw, Check, X } from 'lucide-react'
+
+const Ico = ({ I, size = 'clamp(40px,6.4vh,60px)' }) => (
+  <span style={{ width: size, height: size, borderRadius: 16, background: 'linear-gradient(135deg,#ff6b00,#ff9a3d)', color: '#fff', display: 'inline-grid', placeItems: 'center', boxShadow: '0 8px 20px #ff6b0044', flexShrink: 0 }}><I size="55%" strokeWidth={2} /></span>
+)
 
 const { STAGES, SLIDES } = C
 const EASE = [0.16, 1, 0.3, 1]
@@ -74,7 +79,7 @@ function PhvaMap({ active, size = 520, onlyActive }) {
       <motion.div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', pointerEvents: 'none', zIndex: 5 }}
         initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: .9, type: 'spring' }}>
         <motion.div animate={{ rotate: 360 }} transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}
-          style={{ width: size * .15, height: size * .15, borderRadius: '50%', background: '#fff', boxShadow: '0 8px 30px #0003', display: 'grid', placeItems: 'center', fontSize: size * .09, color: 'var(--or)' }}>⟳</motion.div>
+          style={{ width: size * .15, height: size * .15, borderRadius: '50%', background: '#fff', boxShadow: '0 8px 30px #0003', display: 'grid', placeItems: 'center', color: 'var(--or)' }}><RefreshCw size={size * .08} strokeWidth={2.4} /></motion.div>
       </motion.div>
     </div>
   )
@@ -132,7 +137,7 @@ const Cards = ({ items, cols = 3 }) => (
   <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols},1fr)`, gap: 'clamp(10px,1.6vw,20px)', width: '100%' }}>
     {items.map((c, i) => (
       <R key={i} i={2 + i}><motion.div className="card" style={{ height: '100%' }} whileHover={{ rotate: -1 }}>
-        <div style={{ fontSize: 'clamp(24px,4vh,40px)' }}>{c.icon}</div><h3>{c.t}</h3><p>{c.d}</p>
+        <div style={{ marginBottom: 10 }}><Ico I={c.icon} /></div><h3>{c.t}</h3><p>{c.d}</p>
       </motion.div></R>
     ))}
   </div>
@@ -143,12 +148,12 @@ const Company = () => (
     <Head stage="P" kicker="Bloque 1 · Cláusulas 4.1, 4.2 y 4.4" title={<>Quiénes somos y <em>qué hacemos</em></>} />
     <div className="body" style={{ alignItems: 'center' }}>
       <Cards cols={3} items={[
-        { icon: '🐔', t: 'Qué hace', d: 'Abastece, almacena en cadena de frío y distribuye pollo, derivados y huevos. 8 años en Tucumán.' },
-        { icon: '🚚', t: 'Cómo se abastece', d: 'Un único proveedor: Eduardo Stertz e Hijos S.R.L. (Viale, Entre Ríos). Reposición diaria.' },
-        { icon: '🏪', t: 'A quién le vende', d: 'Carnicerías, pollerías, supermercados, comercios gastronómicos y hogares: 300 a 350 clientes activos.' },
-        { icon: '👥', t: 'Cuánta gente trabaja', d: '20 personas: 2 socios y 18 colaboradores, en dos turnos (06:30–14:30 y 14:30–21:30).' },
-        { icon: '🚛', t: 'Flota propia', d: '6 vehículos: 5 camiones térmicos y 1 utilitario.' },
-        { icon: '❄️', t: 'Compromiso', d: 'Cadena de frío de 0 a 4 °C desde la recepción hasta la entrega.' },
+        { icon: Egg, t: 'Qué hace', d: 'Abastece, almacena en cadena de frío y distribuye pollo, derivados y huevos. 8 años en Tucumán.' },
+        { icon: Truck, t: 'Cómo se abastece', d: 'Un único proveedor: Eduardo Stertz e Hijos S.R.L. (Viale, Entre Ríos). Reposición diaria.' },
+        { icon: Store, t: 'A quién le vende', d: 'Carnicerías, pollerías, supermercados, comercios gastronómicos y hogares: 300 a 350 clientes activos.' },
+        { icon: Users, t: 'Cuánta gente trabaja', d: '20 personas: 2 socios y 18 colaboradores, en dos turnos (06:30–14:30 y 14:30–21:30).' },
+        { icon: Truck, t: 'Flota propia', d: '6 vehículos: 5 camiones térmicos y 1 utilitario.' },
+        { icon: Snowflake, t: 'Compromiso', d: 'Cadena de frío de 0 a 4 °C desde la recepción hasta la entrega.' },
       ]} />
     </div>
   </div>
@@ -238,9 +243,9 @@ const Zoom = () => (
     <div><Head stage="H" kicker="Bloque 4 · Cláusulas 4.4 y 8.2" title={<>¿Por qué <em>Gestión de ventas</em>?</>} />
       <R i={2}><p style={{ fontSize: 'clamp(15px,2.4vh,22px)', color: 'var(--grey)', maxWidth: '34ch' }}>Es donde <b>nace el pedido</b>: de acá dependen la facturación, la hoja de ruta y el reparto. Los precios se cargaban a mano y había cambios de último momento.</p></R></div>
     <div style={{ display: 'grid', gap: 16 }}>
-      {[['🧑‍💼', '2 vendedores', 'WhatsApp Web y teléfono, de 8 a 14 h. Registran en una planilla Excel.'], ['🤖', 'Agente de IA', 'Pedidos de lunes a sábado de 06:30 a 18 h; consultas las 24 h. Conectado al stock y los precios.']].map(([e, t, d], i) => (
+      {[[UserRound, '2 vendedores', 'WhatsApp Web y teléfono, de 8 a 14 h. Registran en una planilla Excel.'], [Bot, 'Agente de IA', 'Pedidos de lunes a sábado de 06:30 a 18 h; consultas las 24 h. Conectado al stock y los precios.']].map(([e, t, d], i) => (
         <R key={t} i={3 + i} x={60} y={0}><motion.div className="card" style={{ display: 'flex', gap: 18, alignItems: 'center' }} whileHover={{ x: -8 }}>
-          <span style={{ fontSize: 'clamp(30px,6vh,56px)' }}>{e}</span><div><h3>{t}</h3><p>{d}</p></div></motion.div></R>))}
+          <Ico I={e} size="clamp(48px,8vh,72px)" /><div><h3>{t}</h3><p>{d}</p></div></motion.div></R>))}
     </div>
   </div>
 )
@@ -279,10 +284,10 @@ const Supplier = () => (
   <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
     <Head stage="H" kicker="Bloque 6 · Cláusula 8.4 · recortable" title={<>El <em>proveedor crítico</em></>} />
     <div className="body" style={{ alignItems: 'center' }}><Cards cols={4} items={[
-      { icon: '🏭', t: 'Eduardo Stertz e Hijos S.R.L.', d: 'Viale, Entre Ríos. Único proveedor de pollo y derivados: cumple los 4 criterios de criticidad.' },
-      { icon: '📋', t: 'Requisitos', d: 'Producto fresco a 0–4 °C sin salmuera, trazabilidad (romaneo y DTE) y abastecimiento diario.' },
-      { icon: '🔍', t: 'Control en recepción', d: 'Romaneo, temperatura y estado de cajas. Fallas en el registro REG-PRO-02.' },
-      { icon: '⭐', t: 'Evaluación semestral', d: '5 criterios ponderados (calidad 30 %). Aprobado: 85 % o más.' }]} /></div>
+      { icon: Factory, t: 'Eduardo Stertz e Hijos S.R.L.', d: 'Viale, Entre Ríos. Único proveedor de pollo y derivados: cumple los 4 criterios de criticidad.' },
+      { icon: ClipboardList, t: 'Requisitos', d: 'Producto fresco a 0–4 °C sin salmuera, trazabilidad (romaneo y DTE) y abastecimiento diario.' },
+      { icon: SearchCheck, t: 'Control en recepción', d: 'Romaneo, temperatura y estado de cajas. Fallas en el registro REG-PRO-02.' },
+      { icon: Star, t: 'Evaluación semestral', d: '5 criterios ponderados (calidad 30 %). Aprobado: 85 % o más.' }]} /></div>
   </div>
 )
 
@@ -310,7 +315,7 @@ function Survey() {
               strokeDasharray={circ} initial={{ strokeDashoffset: circ }} animate={{ strokeDashoffset: circ * (1 - isc / 100) }} transition={{ duration: 1.2, ease: EASE }} />
             <text x="100" y="108" textAnchor="middle" fontSize="38" fontWeight="900" style={{ fontFamily: 'Outfit, sans-serif' }} fill="#1c1917">{isc.toFixed(0)}%</text></svg>
           <h3>ISC = Σ peso × índice</h3><p style={{ fontSize: 'clamp(11px,1.7vh,15px)', color: 'var(--muted)' }}>Índice = (promedio − 1) / 4 × 100 · muestra mínima: 76 respuestas</p>
-          <motion.span className="chip" animate={{ scale: [1, 1.08, 1] }} key={ok} style={{ marginTop: 8, background: ok ? '#dcfce7' : 'var(--or-l)', color: ok ? '#15803d' : 'var(--or-h)' }}>{ok ? '✔ Cumple' : '✘ No cumple'} la meta ≥ {meta} %</motion.span></div></R>
+          <motion.span className="chip" animate={{ scale: [1, 1.08, 1] }} key={ok} style={{ marginTop: 8, background: ok ? '#dcfce7' : 'var(--or-l)', color: ok ? '#15803d' : 'var(--or-h)' }}>{ok ? <Check size="1em" style={{ verticalAlign: '-2px' }} /> : <X size="1em" style={{ verticalAlign: '-2px' }} />} {ok ? 'Cumple' : 'No cumple'} la meta ≥ {meta} %</motion.span></div></R>
       </div>
     </div>
   )
@@ -326,7 +331,7 @@ const Audit = () => (
             <div style={{ marginTop: 6, fontSize: 'clamp(11px,1.7vh,15px)', fontWeight: 600, maxWidth: 150 }}>{d}</div></div></R>
           {i < 2 && <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: .7 + i * .3, duration: .8 }} style={{ flex: 1, height: 4, marginTop: 'clamp(30px,5.2vh,48px)', background: 'var(--or)', transformOrigin: 'left', borderRadius: 4 }} />}</div>))}
       </div>
-      <Cards cols={3} items={[{ icon: '🧑‍⚖️', t: 'Equipo auditor independiente', d: 'Auditora líder: Enc. Gral. Administrativa. Acompañante: Enc. de Recepción y Cámaras. Ninguno toma pedidos ni factura.' }, { icon: '☑️', t: 'Lista LV-VTA-01', d: '28 preguntas sobre PR-VTA-01, ISO 9001 y requisitos legales y del cliente.' }, { icon: '🎯', t: 'Muestra de A00', d: '20 pedidos del 2 al 7 de nov: 10 de vendedores y 10 del agente de IA.' }]} />
+      <Cards cols={3} items={[{ icon: Scale, t: 'Equipo auditor independiente', d: 'Auditora líder: Enc. Gral. Administrativa. Acompañante: Enc. de Recepción y Cámaras. Ninguno toma pedidos ni factura.' }, { icon: ListChecks, t: 'Lista LV-VTA-01', d: '28 preguntas sobre PR-VTA-01, ISO 9001 y requisitos legales y del cliente.' }, { icon: Target, t: 'Muestra de A00', d: '20 pedidos del 2 al 7 de nov: 10 de vendedores y 10 del agente de IA.' }]} />
     </div>
   </div>
 )
@@ -383,7 +388,7 @@ const Video = () => (
       <R i={2} scale={.9}>{C.VIDEO_SRC
         ? <video src={C.VIDEO_SRC} controls playsInline preload="metadata" style={{ width: '100%', borderRadius: 24, background: '#000', maxHeight: '60vh' }} />
         : <div style={{ aspectRatio: '16/9', borderRadius: 24, background: 'linear-gradient(135deg,#1c1917,#44403c)', display: 'grid', placeItems: 'center', color: '#fff', boxShadow: '0 24px 60px #0004' }}>
-          <div style={{ textAlign: 'center' }}><motion.div animate={{ scale: [1, 1.12, 1] }} transition={{ repeat: Infinity, duration: 1.8 }} style={{ width: 90, height: 90, borderRadius: '50%', background: 'var(--or)', display: 'grid', placeItems: 'center', fontSize: 38, margin: '0 auto 12px' }}>▶</motion.div>
+          <div style={{ textAlign: 'center' }}><motion.div animate={{ scale: [1, 1.12, 1] }} transition={{ repeat: Infinity, duration: 1.8 }} style={{ width: 90, height: 90, borderRadius: '50%', background: 'var(--or)', display: 'grid', placeItems: 'center', margin: '0 auto 12px' }}><Play size={38} fill="#fff" /></motion.div>
             <span className="hint">Poné tu video en /public y completá VIDEO_SRC en content.js</span></div></div>}</R>
       <ol className="list" style={{ alignContent: 'center' }}>{C.VIDEO_PASOS.map((t, i) => <R key={t} i={3 + i} x={40} y={0}><li style={{ fontWeight: 600 }}>{t}</li></R>)}</ol>
     </div>
