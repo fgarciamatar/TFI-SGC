@@ -71,6 +71,10 @@ export default function Remote({ room }) {
             <button className="sm on" onClick={() => send({ t: 'video', a: 'toggle' })}>{st && st.playing ? '❚❚ Pausar' : '▶ Reproducir'}</button>
             <button className="sm" onClick={() => send({ t: 'video', a: 'restart' })}>⟲ Reiniciar</button>
           </div>
+          <div className="row">
+            <button className={'sm' + (ui.vfull ? '' : ' on')} onClick={() => send({ t: 'ui', v: { vfull: true } })}>⛶ Pantalla completa</button>
+            <button className={'sm' + (ui.vfull ? ' on' : '')} onClick={() => send({ t: 'ui', v: { vfull: false } })}>✕ Salir de pantalla completa</button>
+          </div>
         </div>)}
 
       <div className="row">

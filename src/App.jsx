@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence, animate } from 'framer-motion'
 import { QRCodeSVG } from 'qrcode.react'
 import * as C from './content.js'
+import { createPortal } from 'react-dom'
 import Remote from './Remote.jsx'
 import { startHost, remoteUrl, useUI, setUI, getUI } from './remote.js'
 import { Egg, Truck, Store, Users, Snowflake, Factory, ClipboardList, SearchCheck, Star, Scale, ListChecks, Target, UserRound, Bot, Play, Check, X, Warehouse, Sprout, Handshake, HeartPulse, ShieldCheck, Gavel, Briefcase, Receipt, Eye, Gem, Building2, Home } from 'lucide-react'
@@ -527,15 +528,35 @@ const Actions = () => (
   </div>
 )
 
+function VideoPlayer() {
+  const { vfull } = useUI()
+  const ref = useRef(null)
+  useEffect(() => {
+    const v = ref.current; if (!v) return
+    const st = window.__vstate
+    const restore = () => { if (st) { try { v.currentTime = st.t } catch (e) {} if (st.playing) v.play().catch(() => {}) } }
+    if (v.readyState >= 1) restore(); else v.addEventListener('loadedmetadata', restore, { once: true })
+    return () => { window.__vstate = { t: v.currentTime, playing: !v.paused } }
+  }, [vfull])
+  if (!C.VIDEO_SRC) return (
+    <div style={{ aspectRatio: '16/9', borderRadius: 24, background: 'linear-gradient(135deg,#1c1917,#44403c)', display: 'grid', placeItems: 'center', color: '#fff', boxShadow: '0 24px 60px #0004' }}>
+      <span className="hint">Poné tu video en /public y completá VIDEO_SRC en content.js</span></div>)
+  const vid = (full) => (
+    <video ref={ref} src={C.VIDEO_SRC} controls playsInline preload="metadata"
+      style={full ? { width: '100%', height: '100%', objectFit: 'contain', background: '#000' } : { width: '100%', borderRadius: 24, background: '#000', maxHeight: '60vh' }} />)
+  if (vfull) return createPortal(
+    <div style={{ position: 'fixed', inset: 0, zIndex: 120, background: '#000' }}>
+      {vid(true)}
+      <button onClick={() => setUI({ vfull: false })} style={{ position: 'absolute', top: 16, right: 16, border: 0, borderRadius: 99, padding: '10px 18px', background: '#ffffffdd', font: '700 14px var(--bd-f)', cursor: 'pointer' }}>Salir de pantalla completa (Esc)</button>
+    </div>, document.body)
+  return vid(false)
+}
+
 const Video = () => (
   <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
     <Head stage="A" kicker="Bloque 10 · Evidencia en producción" title={<>ChacraChat <em>en funcionamiento</em></>} />
     <div className="body grid2" style={{ gridTemplateColumns: '1.6fr 1fr', alignItems: 'stretch' }}>
-      <R i={2} scale={.9}>{C.VIDEO_SRC
-        ? <video src={C.VIDEO_SRC} controls playsInline preload="metadata" style={{ width: '100%', borderRadius: 24, background: '#000', maxHeight: '60vh' }} />
-        : <div style={{ aspectRatio: '16/9', borderRadius: 24, background: 'linear-gradient(135deg,#1c1917,#44403c)', display: 'grid', placeItems: 'center', color: '#fff', boxShadow: '0 24px 60px #0004' }}>
-          <div style={{ textAlign: 'center' }}><motion.div animate={{ scale: [1, 1.12, 1] }} transition={{ repeat: Infinity, duration: 1.8 }} style={{ width: 90, height: 90, borderRadius: '50%', background: 'var(--or)', display: 'grid', placeItems: 'center', margin: '0 auto 12px' }}><Play size={38} fill="#fff" /></motion.div>
-            <span className="hint">Poné tu video en /public y completá VIDEO_SRC en content.js</span></div></div>}</R>
+      <R i={2} scale={.9}><VideoPlayer /></R>
       <ol className="list" style={{ alignContent: 'center' }}>{C.VIDEO_PASOS.map((t, i) => <R key={t} i={3 + i} x={40} y={0}><li style={{ fontWeight: 600 }}>{t}</li></R>)}</ol>
     </div>
   </div>
@@ -575,7 +596,7 @@ function Presenter() {
       else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) go(c => c - 1)
       else if (e.key === 'Home') go(0); else if (e.key === 'End') go(SLIDES.length - 1)
       else if (e.key.toLowerCase() === 'm') setMap(m => !m)
-      else if (e.key === 'Escape') setMap(false)
+      else if (e.key === 'Escape') { setMap(false); setUI({ vfull: false }) }
       else if (e.key.toLowerCase() === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()
     }
     window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h)
@@ -606,6 +627,7 @@ function Presenter() {
     return () => { document.removeEventListener('play', bc, true); document.removeEventListener('pause', bc, true); host.current && host.current.stop() }
   }, [])
   useEffect(() => { host.current && host.current.send() }, [idx, map, ui, rstat.count])
+  useEffect(() => { setUI({ vfull: false }) }, [idx])
   useEffect(() => { const k = (e) => { if (e.key.toLowerCase() === 'r') setPanel(p => !p) }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [])
 
   const s = SLIDES[idx], View = VIEWS[s.type], dark = s.dark
