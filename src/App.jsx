@@ -390,15 +390,19 @@ function ProcessMap() {
 }
 
 const Foda = () => {
-  const q = [['F', 'Fortalezas', '#16a34a'], ['D', 'Debilidades', '#ea580c'], ['O', 'Oportunidades', '#0ea5a4'], ['A', 'Amenazas', '#78716c']]
+  const q = [['F', 'Fortalezas', '#16a34a', 'Interno'], ['D', 'Debilidades', '#ea580c', 'Interno'], ['O', 'Oportunidades', '#0ea5a4', 'Externo'], ['A', 'Amenazas', '#78716c', 'Externo']]
   return (
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-      <Head stage="P" kicker="Bloque 1 · FODA" title={<>Lo que <em>después</em> se vuelve riesgo</>} wide />
-      <div className="body" style={{ alignItems: 'center' }}><div className="swot">
-        {q.map(([k, n, c], i) => (
-          <R key={k} i={2 + i} y={0} x={i % 2 ? 60 : -60}><motion.div className="q" style={{ background: c, height: '100%' }} whileHover={{ scale: 1.03 }}>
-            <h3><span style={{ fontSize: '1.6em', opacity: .5, marginRight: 8 }}>{k}</span>{n}</h3>
-            <ul>{C.FODA[k].map(t => <li key={t}>{t}</li>)}</ul></motion.div></R>))}
+      <Head stage="P" kicker="Bloque 1 · Cláusulas 4.1 y 4.3 · Análisis FODA" title={<>Análisis <em>interno</em> y <em>externo</em></>} wide />
+      <div className="body" style={{ alignItems: 'center' }}><div className="swot" style={{ gap: 'clamp(8px,1.4vh,14px)' }}>
+        {q.map(([k, n, c, tag], i) => (
+          <R key={k} i={2 + i} y={0} x={i % 2 ? 60 : -60}><motion.div className="q" style={{ background: c, height: '100%', padding: 'clamp(10px,1.8vh,20px)' }} whileHover={{ scale: 1.02 }}>
+            <h3 style={{ display: 'flex', alignItems: 'baseline', gap: 10, fontSize: 'clamp(16px,2.6vh,26px)' }}><span style={{ fontSize: '1.5em', opacity: .5 }}>{k}</span>{n}<small style={{ marginLeft: 'auto', fontSize: '.5em', opacity: .8, letterSpacing: '.12em', textTransform: 'uppercase' }}>{tag}</small></h3>
+            <ul style={{ padding: 0 }}>{C.FODA[k].map(([code, t], j) => (
+              <motion.li key={code} initial={{ opacity: 0, x: -16 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: .9 + i * .15 + j * .1 }} whileHover={{ x: 6, background: '#ffffff26' }}
+                style={{ display: 'flex', gap: 10, alignItems: 'center', borderRadius: 10, padding: 'clamp(4px,.8vh,8px) 4px', fontSize: 'clamp(11px,1.85vh,17px)', lineHeight: 1.25 }}>
+                <b style={{ background: '#fff', color: c, borderRadius: 8, padding: '2px 7px', fontFamily: 'var(--hd)', fontSize: '.9em', flexShrink: 0 }}>{code}</b>{t}</motion.li>))}</ul>
+          </motion.div></R>))}
       </div></div>
     </div>
   )

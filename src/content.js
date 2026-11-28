@@ -24,10 +24,10 @@ export const POINTS = [
 ]
 
 export const FODA = {
-  F: ['F2 · Producto fresco, sin salmuera ni congelamiento excesivo', 'F3 · Agente de IA integrado a stock y precios'],
-  O: ['O1 · Expansión a ciudades del interior y gastronomía', 'O3 · Captar clientes de competidores de menor calidad'],
-  D: ['D1 · Falta de registro de procesos por el personal', 'D3 · Pedidos de vendedores desarticulados del inventario'],
-  A: ['A1 · Competidores agresivos por precio', 'A3 · Cortes eléctricos que amenazan la cadena de frío'],
+  F: [['F1', 'Alta disponibilidad de mercadería de origen (proveedor de gran escala)'], ['F2', 'Producto fresco de alta calidad, sin salmuera'], ['F3', 'Pedidos automatizados con agente de IA (06:30–18 h; consultas 24 h)'], ['F4', 'Cartera de clientes fidelizada, con postventa ágil']],
+  D: [['D1', 'Falta de registro de procesos por el personal'], ['D2', 'Sin mantenimiento preventivo de la flota (6 unidades)'], ['D3', 'Pedidos de vendedores desarticulados del inventario (Excel)']],
+  O: [['O1', 'Expansión a nuevos segmentos y al interior de la provincia'], ['O2', 'Productos con valor agregado (bandeja y film)'], ['O3', 'Captar clientes insatisfechos de competidores de menor calidad']],
+  A: [['A1', 'Competidores agresivos por precio'], ['A2', 'Inestabilidad macroeconómica y cambiaria'], ['A3', 'Cortes eléctricos que amenazan la cadena de frío']],
 }
 
 // p = probabilidad (1-3), i = impacto (1-3); dx/dy = desplazamiento para que no se tapen
