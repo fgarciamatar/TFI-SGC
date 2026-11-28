@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence, animate } from 'framer-motion'
 import { QRCodeSVG } from 'qrcode.react'
 import * as C from './content.js'
-import { Egg, Truck, Store, Users, ShieldCheck, Snowflake, Factory, ClipboardList, SearchCheck, Star, Scale, ListChecks, Target, UserRound, Bot, Play, RefreshCw, Check, X } from 'lucide-react'
+import { Egg, Truck, Store, Users, Snowflake, Factory, ClipboardList, SearchCheck, Star, Scale, ListChecks, Target, UserRound, Bot, Play, Check, X } from 'lucide-react'
 
 const Ico = ({ I, size = 'clamp(40px,6.4vh,60px)' }) => (
   <span style={{ width: size, height: size, borderRadius: 16, background: 'linear-gradient(135deg,#ff6b00,#ff9a3d)', color: '#fff', display: 'inline-grid', placeItems: 'center', boxShadow: '0 8px 20px #ff6b0044', flexShrink: 0 }}><I size="55%" strokeWidth={2} /></span>
@@ -53,7 +53,8 @@ const Blobs = ({ dark }) => (<>
 </>)
 
 /* ---------- mapa PHVA ---------- */
-function PhvaMap({ active, size = 520, onlyActive }) {
+const CLAUSES = { P: 'Cláusulas 4, 6 y 7', H: 'Cláusula 8', V: 'Cláusula 9', A: 'Cláusula 10' }
+function PhvaMap({ active, size = 520 }) {
   const pos = { P: [0, 0], H: [1, 0], V: [1, 1], A: [0, 1] }
   const keys = ['P', 'H', 'V', 'A']
   return (
@@ -61,25 +62,44 @@ function PhvaMap({ active, size = 520, onlyActive }) {
       {keys.map((k, n) => {
         const s = STAGES[k]; const on = !active || active === k
         const pts = C.POINTS.filter(p => p[1] === k)
+        const right = pos[k][0] === 1, bottom = pos[k][1] === 1
+        const head = (
+          <div key="h" style={{ textAlign: right ? 'right' : 'left' }}>
+            <div className="hd" style={{ fontSize: size * .15, fontWeight: 900, lineHeight: .9 }}>{k}</div>
+            <div className="hd" style={{ fontWeight: 700, fontSize: size * .05 }}>{s.name}</div>
+            <div style={{ fontSize: size * .026, opacity: .85, fontWeight: 600 }}>{CLAUSES[k]}</div>
+          </div>)
+        const dots = (
+          <div key="d" style={{ display: 'flex', flexWrap: 'wrap', gap: 4, justifyContent: right ? 'flex-end' : 'flex-start', maxWidth: '78%', alignSelf: right ? 'flex-end' : 'flex-start' }}>
+            {pts.map(([n2], j) => (
+              <motion.span key={n2} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: .5 + n * .12 + j * .05, type: 'spring', stiffness: 400, damping: 14 }}
+                style={{ width: size * .058, height: size * .058, borderRadius: '50%', background: '#fff', color: s.color, display: 'grid', placeItems: 'center', font: `800 ${size * .026}px var(--hd)` }}>{n2}</motion.span>
+            ))}
+          </div>)
         return (
           <motion.div key={k} initial={{ opacity: 0, scale: .6, rotate: -8 }} animate={{ opacity: on ? 1 : .28, scale: active === k ? 1.04 : 1, rotate: 0 }}
             transition={{ duration: .8, delay: .15 + n * .12, ease: EASE }}
-            style={{ gridColumn: pos[k][0] + 1, gridRow: pos[k][1] + 1, background: s.color, color: '#fff', borderRadius: 28, padding: '5%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', boxShadow: active === k ? `0 0 0 5px #fff, 0 0 0 9px ${s.color}, 0 24px 50px ${s.color}66` : '0 10px 30px #0002', zIndex: active === k ? 3 : 1 }}>
-            <div><div className="hd" style={{ fontSize: size * .17, fontWeight: 900, lineHeight: .9 }}>{k}</div>
-              <div className="hd" style={{ fontWeight: 700, fontSize: size * .052 }}>{s.name}</div></div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5, justifyContent: pos[k][0] ? 'flex-end' : 'flex-start' }}>
-              {pts.map(([n2], j) => (
-                <motion.span key={n2} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: .5 + n * .12 + j * .05, type: 'spring', stiffness: 400, damping: 14 }}
-                  style={{ width: size * .062, height: size * .062, borderRadius: '50%', background: '#fff', color: s.color, display: 'grid', placeItems: 'center', font: `800 ${size * .028}px var(--hd)` }}>{n2}</motion.span>
-              ))}
-            </div>
+            style={{ gridColumn: pos[k][0] + 1, gridRow: pos[k][1] + 1, background: s.color, color: '#fff', borderRadius: 28, padding: '4.5%', display: 'flex', flexDirection: 'column', gap: size * .015, justifyContent: bottom ? 'flex-end' : 'flex-start', alignItems: right ? 'flex-end' : 'flex-start', boxShadow: active === k ? `0 0 0 5px #fff, 0 0 0 9px ${s.color}, 0 24px 50px ${s.color}66` : '0 10px 30px #0002', zIndex: active === k ? 3 : 1 }}>
+            {bottom ? [dots, head] : [head, dots]}
           </motion.div>
         )
       })}
+      {/* centro: Liderazgo (cláusula 5) */}
       <motion.div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', pointerEvents: 'none', zIndex: 5 }}
-        initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: .9, type: 'spring' }}>
-        <motion.div animate={{ rotate: 360 }} transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}
-          style={{ width: size * .15, height: size * .15, borderRadius: '50%', background: '#fff', boxShadow: '0 8px 30px #0003', display: 'grid', placeItems: 'center', color: 'var(--or)' }}><RefreshCw size={size * .08} strokeWidth={2.4} /></motion.div>
+        initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: .9, type: 'spring', stiffness: 120, damping: 12 }}>
+        <div style={{ position: 'relative', width: size * .27, height: size * .27, display: 'grid', placeItems: 'center' }}>
+          <motion.svg viewBox="0 0 100 100" style={{ position: 'absolute', inset: -size * .035, width: 'calc(100% + ' + size * .07 + 'px)', height: 'calc(100% + ' + size * .07 + 'px)' }}
+            animate={{ rotate: 360 }} transition={{ duration: 14, repeat: Infinity, ease: 'linear' }}>
+            <circle cx="50" cy="50" r="47" fill="none" stroke="#fff" strokeWidth="2.2" strokeDasharray="14 9" strokeLinecap="round" />
+          </motion.svg>
+          <div style={{ width: '100%', height: '100%', borderRadius: '50%', background: '#fff', boxShadow: '0 10px 34px #0004', display: 'grid', placeItems: 'center', textAlign: 'center', color: 'var(--ink)' }}>
+            <div>
+              <div className="hd" style={{ fontSize: size * .075, fontWeight: 900, lineHeight: 1, color: 'var(--or)' }}>5</div>
+              <div className="hd" style={{ fontSize: size * .036, fontWeight: 800, lineHeight: 1.05 }}>Liderazgo</div>
+              <div style={{ fontSize: size * .02, color: 'var(--muted)', fontWeight: 600, marginTop: 2 }}>Punto 9</div>
+            </div>
+          </div>
+        </div>
       </motion.div>
     </div>
   )
@@ -149,7 +169,6 @@ function Cover() {
         <R i={1}><span className="kicker" style={{ marginTop: 22 }}>Trabajo Final Integrador · Sistema de Gestión de la Calidad</span></R>
         <R i={2}><h1 className="title wide" style={{ fontSize: 'clamp(30px,7vh,76px)' }}>Avícola <em>Mi Chacra</em><br />ISO 9001:2015</h1></R>
         <R i={3}><p style={{ color: 'var(--muted)', fontSize: 'clamp(14px,2.2vh,20px)', marginBottom: 18 }}>Un ciclo PHVA completo sobre el proceso Gestión de ventas</p></R>
-        <R i={4}><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{C.INTEGRANTES.map(n => <span className="chip" key={n}>{n}</span>)}</div></R>
       </div>
       <div style={{ display: 'grid', placeItems: 'center' }}><PhvaMap size={Math.min(520, typeof window !== 'undefined' ? window.innerHeight * .62 : 480)} /></div>
     </div>
