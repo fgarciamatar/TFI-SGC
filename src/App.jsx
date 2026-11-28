@@ -306,26 +306,81 @@ function Company() {
   )
 }
 
-const ProcessMap = () => {
-  const row = (label, items, c, o) => (
-    <R i={o} style={{ width: '100%' }}>
-      <div style={{ display: 'grid', gridTemplateColumns: '110px 1fr', gap: 10, alignItems: 'stretch', marginBottom: 10 }}>
-        <div style={{ background: c, color: '#fff', borderRadius: 16, display: 'grid', placeItems: 'center', font: '800 clamp(11px,1.8vh,16px) var(--hd)', textAlign: 'center', padding: 8 }}>{label}</div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{items.map(t => (
-          <motion.div key={t} whileHover={{ y: -4 }} style={{ flex: '1 1 110px', padding: 'clamp(8px,1.4vh,14px)', borderRadius: 14, background: t === 'Gestión de ventas' ? 'var(--or)' : '#fff', color: t === 'Gestión de ventas' ? '#fff' : 'var(--ink2)', border: '1px solid var(--bd)', fontWeight: 700, fontSize: 'clamp(11px,1.7vh,15px)', textAlign: 'center', animation: t === 'Gestión de ventas' ? 'pulse 2s infinite' : 'none' }}>{t}</motion.div>))}</div>
-      </div></R>)
+const NAVY = '#1e3a6e'
+const DArrow = ({ v, delay = 0 }) => (
+  <motion.svg viewBox={v ? '0 0 16 40' : '0 0 40 16'} style={{ width: v ? 'clamp(10px,1.4vh,14px)' : 'clamp(24px,3vw,36px)', height: v ? 'clamp(24px,4vh,36px)' : 'clamp(10px,1.4vh,14px)', overflow: 'visible' }}
+    animate={{ scale: [1, 1.18, 1], opacity: [.7, 1, .7] }} transition={{ duration: 1.8, repeat: Infinity, delay }}>
+    <path d={v ? 'M8 2 L1 11 H6 V29 H1 L8 38 L15 29 H10 V11 H15 Z' : 'M2 8 L11 1 V6 H29 V1 L38 8 L29 15 V10 H11 V15 Z'} fill="#1c1917" />
+  </motion.svg>
+)
+const PBox = ({ t, hl, d = 0, grow }) => (
+  <motion.div initial={{ opacity: 0, y: 18, scale: .9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: .9 + d * .07, type: 'spring', stiffness: 160, damping: 15 }}
+    whileHover={{ y: -4, scale: 1.05 }}
+    style={{ background: hl ? '#fff' : '#ececea', color: 'var(--ink2)', borderRadius: 8, padding: 'clamp(6px,1.3vh,12px) clamp(8px,1vw,14px)', textAlign: 'center', fontWeight: hl ? 800 : 600, fontSize: 'clamp(10px,1.7vh,15px)', lineHeight: 1.2, minWidth: grow ? 0 : 'clamp(86px,10vw,140px)', flex: grow ? '1 1 0' : undefined, display: 'grid', placeItems: 'center', boxShadow: hl ? '0 0 0 3px #ff6b00, 0 10px 24px #ff6b0066' : '0 2px 6px #0002', animation: hl ? 'pulse 2s infinite' : 'none', cursor: 'default' }}>{t}</motion.div>
+)
+const PGroup = ({ title, color, rows, d = 0, style, grow }) => (
+  <motion.div initial={{ opacity: 0, scale: .92 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: .4 + d * .15, duration: .7, ease: EASE }}
+    style={{ background: color, borderRadius: 10, padding: 'clamp(5px,1vh,10px) clamp(8px,1vw,14px) clamp(8px,1.4vh,14px)', display: 'flex', flexDirection: 'column', gap: 'clamp(5px,1vh,9px)', justifyContent: 'center', minHeight: 0, ...style }}>
+    <div className="hd" style={{ color: '#fff', fontWeight: 800, textAlign: 'center', fontSize: 'clamp(11px,1.9vh,17px)' }}>{title}</div>
+    {rows.map((r, i) => <div key={i} style={{ display: 'flex', gap: 'clamp(6px,.8vw,12px)', justifyContent: 'center', flexWrap: grow ? 'nowrap' : 'wrap' }}>{r.map((b, j) => <PBox key={b} t={b} grow={grow} hl={b === 'Gestión de Ventas'} d={d * 2 + i * 3 + j} />)}</div>)}
+  </motion.div>
+)
+const PARTES = ['Propietarios y Dirección', 'Empleados (18 colaboradores)', 'Clientes: minoristas, medianos y mayoristas', 'Consumidores finales', 'Proveedor principal: Eduardo Stertz e Hijos', 'Organismos de control: SENASA y Bromatología']
+
+function ProcessMap() {
+  const { pi } = useUI()
+  const bar = (left) => (
+    <motion.div onClick={() => setUI({ pi: !getUI().pi })} initial={{ scaleY: 0, opacity: 0 }} animate={{ scaleY: 1, opacity: 1 }} transition={{ delay: .2, duration: .9, ease: EASE }} whileHover={{ filter: 'brightness(1.25)' }}
+      style={{ gridColumn: left ? 1 : 7, gridRow: '1 / -1', background: NAVY, borderRadius: 10, display: 'grid', placeItems: 'center', cursor: 'pointer', color: '#fff', font: '700 clamp(12px,2vh,18px) var(--hd)', letterSpacing: '.06em', writingMode: 'vertical-rl', transform: left ? 'rotate(180deg)' : 'none' }}>
+      Partes interesadas</motion.div>)
+  // línea en codo de cada lado: arranca en el título y baja hasta Apoyo/Gestión
+  const lineCell = (left, row) => {
+    const first = row === 1, last = row === 6
+    return (
+      <motion.div key={'l' + left + row} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }} style={{ gridColumn: left ? 2 : 6, gridRow: row, position: 'relative' }}>
+        <div style={{ position: 'absolute', [left ? 'left' : 'right']: 'calc(50% - 1px)', width: 0, top: first ? '50%' : -8, bottom: last ? '50%' : -8, borderLeft: '2px solid #1c1917' }} />
+      </motion.div>)
+  }
+  const elbow = (left, row) => (
+    <motion.div key={'e' + left + row} initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 1.3, duration: .8, ease: EASE }}
+      style={{ gridColumn: left ? '2 / 4' : '5 / 7', gridRow: row, position: 'relative', transformOrigin: left ? 'left' : 'right' }}>
+      <div style={{ position: 'absolute', top: '50%', [left ? 'left' : 'right']: 'calc(.6vw - 1px)', [left ? 'right' : 'left']: 0, borderTop: '2px solid #1c1917' }}>
+        <span style={{ position: 'absolute', top: -6, [left ? 'right' : 'left']: -1, borderTop: '6px solid transparent', borderBottom: '6px solid transparent', [left ? 'borderLeft' : 'borderRight']: '10px solid #1c1917' }} /></div>
+    </motion.div>)
+  const side = (left) => [2, 4].map((r, i) => <div key={'a' + left + r} style={{ gridColumn: left ? 3 : 5, gridRow: r, display: 'grid', placeItems: 'center' }}><DArrow delay={i * .3} /></div>)
+  const comm = (row) => (
+    <div style={{ gridColumn: 4, gridRow: row, display: 'flex', alignItems: 'center', justifyContent: 'space-around' }}>
+      <DArrow v delay={.2} /><span style={{ fontSize: 'clamp(9px,1.4vh,13px)', color: 'var(--grey)', fontWeight: 600 }}>Comunicación interna eficaz</span><DArrow v delay={.5} /></div>)
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-      <Head stage="P" kicker="Bloque 1 · Cláusulas 4.2 y 4.4" title={<>Dónde vive <em>Gestión de ventas</em></>} wide />
-      <div className="body grid2" style={{ gridTemplateColumns: '1.8fr 1fr' }}>
-        <div>
-          {row('Estratégicos', ['Cumplimiento legal', 'Plan de Calidad', 'Planificación de compras', 'Planificación estratégica'], '#44403c', 2)}
-          {row('Operativos', ['Recepción', 'Control y almacenamiento', 'Gestión de ventas', 'Logística y distribución', 'Postventa'], 'var(--or)', 3)}
-          {row('Apoyo', ['Control de stock', 'Administración y finanzas', 'Rendición de cuentas'], '#78716c', 4)}
-          {row('Gestión', ['Gestión de no conformidades'], '#0ea5a4', 5)}
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', height: '100%', minHeight: 0 }}>
+      <R><span className="kicker"><i>P</i>Bloque 1 · Cláusula 4.4 · Mapa de procesos del SGC</span></R>
+      <div style={{ flex: 1, minHeight: 0, position: 'relative', display: 'grid', marginTop: 10, gap: 'clamp(3px,.6vh,6px) 0',
+        gridTemplateColumns: 'clamp(40px,4.6vw,64px) clamp(10px,1.2vw,18px) clamp(26px,3.2vw,44px) 1fr clamp(26px,3.2vw,44px) clamp(10px,1.2vw,18px) clamp(40px,4.6vw,64px)',
+        gridTemplateRows: 'minmax(0,.9fr) minmax(0,1.8fr) minmax(0,.45fr) minmax(0,3fr) minmax(0,.45fr) minmax(0,2.3fr)' }}>
+        {bar(true)}{bar(false)}
+        {[1, 2, 3, 4, 5, 6].map(r => lineCell(true, r))}{[1, 2, 3, 4, 5, 6].map(r => lineCell(false, r))}
+        {[1, 6].map(r => elbow(true, r))}{[1, 6].map(r => elbow(false, r))}
+        {side(true)}{side(false)}
+        <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .3, duration: .8, ease: EASE }}
+          style={{ gridColumn: 4, gridRow: 1, background: NAVY, borderRadius: 10, display: 'grid', placeItems: 'center', color: '#fff' }}>
+          <h1 className="hd" style={{ fontWeight: 700, fontSize: 'clamp(18px,3.8vh,36px)' }}>Mapa General de Procesos</h1></motion.div>
+        <div style={{ gridColumn: 4, gridRow: 2, display: 'grid' }}><PGroup grow d={1} title="Procesos Estratégicos" color="#0f6b66" rows={[['Gestión de Cumplimiento Legal y Normativo', 'Gestión del Plan de Calidad', 'Planificación de compras y proyecciones de stock', 'Planificación Estratégica Institucional']]} /></div>
+        {comm(3)}
+        <div style={{ gridColumn: 4, gridRow: 4, display: 'grid' }}><PGroup d={2} title="Procesos Operativos" color="#c99700" rows={[['Recepción de Mercadería', 'Gestión de Ventas'], ['Control y Almacenamiento', 'Logística y Distribución', 'Postventa']]} /></div>
+        {comm(5)}
+        <div style={{ gridColumn: 4, gridRow: 6, display: 'grid', gridTemplateColumns: '1.25fr auto 1fr', alignItems: 'stretch' }}>
+          <PGroup d={3} title="Procesos de Apoyo" color="#d35400" rows={[['Control de Stock', 'Administración y Finanzas'], ['Rendición de Cuentas']]} />
+          <div style={{ display: 'grid', placeItems: 'center', padding: '0 clamp(2px,.5vw,8px)' }}><DArrow delay={.4} /></div>
+          <PGroup d={4} title="Procesos de Gestión" color="#46146b" rows={[['Gestión de no Conformidades']]} />
         </div>
-        <R i={5}><div className="card"><h3>Partes interesadas</h3>
-          <ul className="list" style={{ marginTop: 10 }}>{['Propietarios y Dirección', 'Empleados (18)', 'Clientes: minoristas, medianos y mayoristas', 'Consumidores finales', 'Proveedor principal', 'Organismos de control (SENASA, Bromatología)'].map(t => <li key={t}>{t}</li>)}</ul></div></R>
+        <AnimatePresence>{pi && (
+          <motion.div key="pi" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setUI({ pi: false })}
+            style={{ position: 'absolute', inset: 0, zIndex: 10, background: '#0c0a09bb', backdropFilter: 'blur(6px)', display: 'grid', placeItems: 'center', borderRadius: 14 }}>
+            <motion.div initial={{ scale: .8, y: 30 }} animate={{ scale: 1, y: 0 }} exit={{ scale: .9, opacity: 0 }} transition={{ type: 'spring', stiffness: 200, damping: 18 }}
+              className="card" style={{ maxWidth: 520 }} onClick={e => e.stopPropagation()}>
+              <div className="kicker" style={{ marginBottom: 10 }}>Partes interesadas · cláusula 4.2</div>
+              <ul className="list">{PARTES.map((t, i) => <motion.li key={t} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: .15 + i * .07 }}>{t}</motion.li>)}</ul>
+            </motion.div></motion.div>)}</AnimatePresence>
       </div>
     </div>
   )
@@ -596,7 +651,7 @@ function Presenter() {
       else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) go(c => c - 1)
       else if (e.key === 'Home') go(0); else if (e.key === 'End') go(SLIDES.length - 1)
       else if (e.key.toLowerCase() === 'm') setMap(m => !m)
-      else if (e.key === 'Escape') { setMap(false); setUI({ vfull: false }) }
+      else if (e.key === 'Escape') { setMap(false); setUI({ vfull: false, pi: false }) }
       else if (e.key.toLowerCase() === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()
     }
     window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h)
@@ -627,7 +682,7 @@ function Presenter() {
     return () => { document.removeEventListener('play', bc, true); document.removeEventListener('pause', bc, true); host.current && host.current.stop() }
   }, [])
   useEffect(() => { host.current && host.current.send() }, [idx, map, ui, rstat.count])
-  useEffect(() => { setUI({ vfull: false }) }, [idx])
+  useEffect(() => { setUI({ vfull: false, pi: false }) }, [idx])
   useEffect(() => { const k = (e) => { if (e.key.toLowerCase() === 'r') setPanel(p => !p) }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [])
 
   const s = SLIDES[idx], View = VIEWS[s.type], dark = s.dark

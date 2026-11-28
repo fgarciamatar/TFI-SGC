@@ -64,6 +64,12 @@ export default function Remote({ room }) {
             <div className="row" style={{ flexWrap: 'wrap' }}>{EJES.map((n, i) => <button key={n} className={'sm' + (ui.eje === i ? ' on' : '')} style={{ flex: '1 1 45%' }} onClick={() => send({ t: 'ui', v: { eje: i } })}>{n}</button>)}</div></>}
         </div>)}
 
+      {s.type === 'processmap' && (
+        <div className="card">
+          <span className="lab">Mapa de procesos</span>
+          <button className={'sm' + (ui.pi ? ' on' : '')} onClick={() => send({ t: 'ui', v: { pi: !ui.pi } })}>{ui.pi ? 'Cerrar partes interesadas' : 'Ver partes interesadas'}</button>
+        </div>)}
+
       {s.type === 'video' && (
         <div className="card">
           <span className="lab">Video de ChacraChat</span>
