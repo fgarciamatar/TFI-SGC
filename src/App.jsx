@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence, animate } from 'framer-motion'
 import { QRCodeSVG } from 'qrcode.react'
 import * as C from './content.js'
-import { Egg, Truck, Store, Users, Snowflake, Factory, ClipboardList, SearchCheck, Star, Scale, ListChecks, Target, UserRound, Bot, Play, Check, X } from 'lucide-react'
+import { Egg, Truck, Store, Users, Snowflake, Factory, ClipboardList, SearchCheck, Star, Scale, ListChecks, Target, UserRound, Bot, Play, Check, X, Warehouse, Sprout, Handshake, HeartPulse, ShieldCheck, Gavel, Briefcase, Receipt, Eye, Gem, Building2, Home } from 'lucide-react'
 
 const Ico = ({ I, size = 'clamp(40px,6.4vh,60px)' }) => (
   <span style={{ width: size, height: size, borderRadius: 16, background: 'linear-gradient(135deg,#ff6b00,#ff9a3d)', color: '#fff', display: 'inline-grid', placeItems: 'center', boxShadow: '0 8px 20px #ff6b0044', flexShrink: 0 }}><I size="55%" strokeWidth={2} /></span>
@@ -202,21 +202,105 @@ const Cards = ({ items, cols = 3 }) => (
   </div>
 )
 
-const Company = () => (
-  <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-    <Head stage="P" kicker="Bloque 1 · Cláusulas 4.1, 4.2 y 4.4" title={<>Quiénes somos y <em>qué hacemos</em></>} />
-    <div className="body" style={{ alignItems: 'center' }}>
-      <Cards cols={3} items={[
-        { icon: Egg, t: 'Qué hace', d: 'Abastece, almacena en cadena de frío y distribuye pollo, derivados y huevos. 8 años en Tucumán.' },
-        { icon: Truck, t: 'Cómo se abastece', d: 'Un único proveedor: Eduardo Stertz e Hijos S.R.L. (Viale, Entre Ríos). Reposición diaria.' },
-        { icon: Store, t: 'A quién le vende', d: 'Carnicerías, pollerías, supermercados, comercios gastronómicos y hogares: 300 a 350 clientes activos.' },
-        { icon: Users, t: 'Cuánta gente trabaja', d: '20 personas: 2 socios y 18 colaboradores, en dos turnos (06:30–14:30 y 14:30–21:30).' },
-        { icon: Truck, t: 'Flota propia', d: '6 vehículos: 5 camiones térmicos y 1 utilitario.' },
-        { icon: Snowflake, t: 'Compromiso', d: 'Cadena de frío de 0 a 4 °C desde la recepción hasta la entrega.' },
-      ]} />
+const FLOW = [
+  { I: Sprout, t: 'Granjas', d: 'Entre Ríos · Eduardo Stertz e Hijos' },
+  { I: Warehouse, t: 'Cámaras de frío', d: '0 a 4 °C · reposición diaria' },
+  { I: Truck, t: 'Flota propia', d: '5 térmicos + 1 utilitario' },
+  { I: Store, t: 'Clientes', d: 'B2B y hogares tucumanos' },
+]
+const VALORES = ['Calidad', 'Compromiso y responsabilidad', 'Mejora continua', 'Eficiencia', 'Confiabilidad', 'Orientación al cliente']
+const EJES = [
+  { I: ShieldCheck, t: 'Sanitario', items: ['Código Alimentario Argentino (Ley 18.284)', 'SENASA: DTE y habilitación de cámaras', 'Bromatología SIPROSA y carnet de manipulador'] },
+  { I: Truck, t: 'Transporte', items: ['Ley 24.449 y VTV', 'RUTA', 'Licencia profesional y LINTI', 'Habilitación sanitaria de vehículos'] },
+  { I: Briefcase, t: 'Laboral', items: ['Contrato de Trabajo (Ley 20.744) y CCT', 'ART (Ley 24.557)', 'Higiene y Seguridad (Ley 19.587) · EPP'] },
+  { I: Receipt, t: 'Comercial', items: ['ARCA / DGR: remitos y facturación', 'Defensa del Consumidor (Ley 24.240)'] },
+]
+const COMUNIDAD = [
+  { I: Handshake, t: 'Impulso a economías locales', d: 'Abastecimiento previsible y precios competitivos para comercios de barrio y supermercados.' },
+  { I: HeartPulse, t: 'Calidad nutricional', d: 'Proteínas frescas, sin exceso de salmuera, de alto rendimiento.' },
+  { I: ShieldCheck, t: 'Seguridad y trazabilidad', d: 'Cadena de frío controlada de la recepción a la entrega.' },
+]
+
+function Stat({ to, suffix = '', label, i, dec = 0, text }) {
+  return (
+    <R i={2 + i} x={-40} y={0}><motion.div className="card" whileHover={{ x: 8 }} style={{ padding: '12px 18px', display: 'flex', alignItems: 'center', gap: 14 }}>
+      <div className="hd" style={{ fontSize: 'clamp(26px,5vh,46px)', fontWeight: 900, color: 'var(--or)', minWidth: '2.4ch', lineHeight: 1 }}>{text ?? <Counter to={to} dec={dec} suffix={suffix} dur={1.4} delay={.6 + i * .15} />}</div>
+      <p style={{ lineHeight: 1.25 }}>{label}</p></motion.div></R>
+  )
+}
+
+function Company() {
+  const [tab, setTab] = useState(0)
+  const [eje, setEje] = useState(0)
+  const tabs = [['Quiénes somos', Building2], ['Misión y valores', Eye], ['Marco legal', Gavel], ['Impacto local', Handshake]]
+  const panel = [
+    // 0 · cadena
+    <div key="0" style={{ display: 'grid', gap: 16 }}>
+      <p style={{ color: 'var(--grey)', fontSize: 'clamp(13px,2.1vh,19px)' }}>Modelo híbrido <b>B2B + hogares</b>: el eslabón que lleva la producción diaria de Entre Ríos a las mesas tucumanas.</p>
+      <div style={{ display: 'flex', alignItems: 'stretch', gap: 6 }}>
+        {FLOW.map((f, i) => (
+          <div key={f.t} style={{ display: 'flex', alignItems: 'center', flex: 1, gap: 6 }}>
+            <motion.div className="card" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .1 + i * .15, ease: EASE, duration: .7 }}
+              style={{ flex: 1, padding: '14px 10px', textAlign: 'center', height: '100%' }}>
+              <div style={{ display: 'grid', placeItems: 'center', marginBottom: 8 }}><Ico I={f.I} size="clamp(38px,5.6vh,52px)" /></div>
+              <h3 style={{ fontSize: 'clamp(13px,2vh,18px)' }}>{f.t}</h3><p style={{ fontSize: 'clamp(11px,1.6vh,14px)' }}>{f.d}</p></motion.div>
+            {i < 3 && <motion.span animate={{ x: [0, 6, 0] }} transition={{ repeat: Infinity, duration: 1.4, delay: i * .25 }} style={{ color: 'var(--or)', fontWeight: 900, fontSize: 22 }}>›</motion.span>}
+          </div>))}
+      </div>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{['Carnicerías', 'Pollerías', 'Supermercados', 'Comercios gastronómicos', 'Hogares'].map(t => <span className="chip" key={t}>{t}</span>)}</div>
+    </div>,
+    // 1 · MVV
+    <div key="1" style={{ display: 'grid', gap: 12 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+        {[['Misión', Target, 'Abastecer a comercios y mayoristas de Tucumán con pollo, derivados y huevos de calidad: precios competitivos, atención personalizada y logística propia confiable.'], ['Visión', Eye, 'Ser la distribuidora mayorista referente de Tucumán por calidad, precio, servicio y eficiencia logística, creciendo como socio estratégico.']].map(([t, I, d], i) => (
+          <motion.div key={t} className="card" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .1 + i * .15, ease: EASE, duration: .7 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}><Ico I={I} size="clamp(34px,4.8vh,44px)" /><h3 style={{ margin: 0 }}>{t}</h3></div><p style={{ fontSize: 'clamp(12px,1.9vh,17px)' }}>{d}</p></motion.div>))}
+      </div>
+      <div className="kicker">Valores</div>
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>{VALORES.map((v, i) => (
+        <motion.span key={v} className="chip" initial={{ opacity: 0, scale: .6 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: .4 + i * .08, type: 'spring' }} whileHover={{ scale: 1.1, background: '#ff6b00', color: '#fff' }} style={{ cursor: 'default' }}>{v}</motion.span>))}</div>
+    </div>,
+    // 2 · legal
+    <div key="2" style={{ display: 'grid', gap: 12 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 10 }}>
+        {EJES.map((e, i) => (
+          <motion.button key={e.t} onClick={() => setEje(i)} whileHover={{ y: -4 }} whileTap={{ scale: .96 }} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .1 + i * .1 }}
+            style={{ border: '2px solid ' + (eje === i ? 'var(--or)' : 'var(--bd)'), background: eje === i ? 'var(--or-l)' : '#fff', borderRadius: 16, padding: '12px 8px', cursor: 'pointer', display: 'grid', justifyItems: 'center', gap: 6, font: '700 clamp(12px,1.9vh,16px) var(--hd)', color: 'var(--ink2)' }}>
+            <Ico I={e.I} size="clamp(34px,5vh,46px)" />{e.t}</motion.button>))}
+      </div>
+      <AnimatePresence mode="wait"><motion.ul key={eje} className="list" initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: .35 }}>
+        {EJES[eje].items.map(t => <li key={t}>{t}</li>)}</motion.ul></AnimatePresence>
+    </div>,
+    // 3 · comunidad
+    <div key="3" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 12 }}>
+      {COMUNIDAD.map((c, i) => (
+        <motion.div key={c.t} className="card" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .1 + i * .15, ease: EASE, duration: .7 }}>
+          <div style={{ marginBottom: 10 }}><Ico I={c.I} /></div><h3>{c.t}</h3><p style={{ fontSize: 'clamp(12px,1.9vh,17px)' }}>{c.d}</p></motion.div>))}
+    </div>,
+  ]
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+      <Head stage="P" kicker="Bloque 1 · Cláusula 4 · Contexto de la organización" title={<>Nuestro <em>contexto</em>: quiénes somos</>} wide />
+      <div className="body grid2" style={{ gridTemplateColumns: '1fr 2.3fr', alignItems: 'start', gap: 'clamp(14px,2.4vw,36px)' }}>
+        <div style={{ display: 'grid', gap: 10 }}>
+          <Stat to={8} label="años en Tucumán" i={0} />
+          <Stat to={20} label="personas: 2 socios y 18 colaboradores" i={1} />
+          <Stat to={6} label="vehículos propios" i={2} />
+          <Stat text="0–4 °C" label="cadena de frío" i={3} />
+        </div>
+        <div>
+          <R i={2} y={20}><div style={{ display: 'flex', gap: 8, marginBottom: 14, flexWrap: 'wrap' }}>
+            {tabs.map(([n, I], i) => (
+              <button key={n} onClick={() => setTab(i)} style={{ position: 'relative', border: 0, cursor: 'pointer', padding: '10px 16px', borderRadius: 99, background: 'transparent', font: '700 clamp(12px,1.9vh,16px) var(--bd-f)', color: tab === i ? '#fff' : 'var(--grey)', display: 'flex', gap: 8, alignItems: 'center', zIndex: 1 }}>
+                {tab === i && <motion.span layoutId="tabpill" transition={{ type: 'spring', stiffness: 380, damping: 30 }} style={{ position: 'absolute', inset: 0, borderRadius: 99, background: 'var(--or)', zIndex: -1, boxShadow: '0 8px 20px #ff6b0055' }} />}
+                <I size={16} />{n}</button>))}
+          </div></R>
+          <AnimatePresence mode="wait"><motion.div key={tab} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -14 }} transition={{ duration: .4, ease: EASE }}>{panel[tab]}</motion.div></AnimatePresence>
+        </div>
+      </div>
     </div>
-  </div>
-)
+  )
+}
 
 const ProcessMap = () => {
   const row = (label, items, c, o) => (
