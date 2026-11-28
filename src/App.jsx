@@ -53,7 +53,7 @@ const Blobs = ({ dark }) => (<>
 </>)
 
 /* ---------- mapa PHVA ---------- */
-const CLAUSES = { P: 'Cláusulas 4, 6 y 7', H: 'Cláusula 8', V: 'Cláusula 9', A: 'Cláusula 10' }
+const CLAUSES = { P: 'Cláusulas 4 y 6', H: 'Cláusulas 7 y 8', V: 'Cláusula 9', A: 'Cláusula 10' }
 function PhvaMap({ active, size = 520 }) {
   const pos = { P: [0, 0], H: [1, 0], V: [1, 1], A: [0, 1] }
   const keys = ['P', 'H', 'V', 'A']
@@ -96,7 +96,7 @@ function PhvaMap({ active, size = 520 }) {
             <div>
               <div className="hd" style={{ fontSize: size * .075, fontWeight: 900, lineHeight: 1, color: 'var(--or)' }}>5</div>
               <div className="hd" style={{ fontSize: size * .036, fontWeight: 800, lineHeight: 1.05 }}>Liderazgo</div>
-              <div style={{ fontSize: size * .02, color: 'var(--muted)', fontWeight: 600, marginTop: 2 }}>Punto 9</div>
+              <div style={{ fontSize: size * .02, color: 'var(--muted)', fontWeight: 600, marginTop: 2 }}>Cláusula 5</div>
             </div>
           </div>
         </div>
@@ -153,7 +153,7 @@ function Problem() {
       <motion.div className="big" initial={{ scale: .5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 1.2, ease: EASE, delay: .2 }}>
         <Counter to={15} suffix=" %" />
       </motion.div>
-      <R i={3}><p className="hd" style={{ fontSize: 'clamp(20px,4vh,44px)', fontWeight: 700, maxWidth: '22ch', margin: '0 auto' }}>de los pedidos salen con <span style={{ color: 'var(--or)' }}>error de precio</span></p></R>
+      <R i={3}><p className="hd" style={{ fontSize: 'clamp(20px,4vh,44px)', fontWeight: 700, maxWidth: '22ch', margin: '0 auto' }}>de los pedidos <b style={{ fontWeight: 700 }}>de la muestra</b> salieron con <span style={{ color: 'var(--or)' }}>error de precio</span></p></R>
       <R i={5}><div style={{ marginTop: 28, display: 'flex', gap: 14, justifyContent: 'center', alignItems: 'center' }}>
         <span className="chip" style={{ background: '#ff6b0022', color: '#ffb27a', border: 0, fontSize: 'clamp(14px,2.4vh,22px)' }}>Meta: ≤ 2 %</span>
         <span style={{ color: '#a8a29e', fontSize: 'clamp(13px,2vh,18px)' }}>Punto 15.7</span></div></R>
