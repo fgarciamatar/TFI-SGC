@@ -20,3 +20,9 @@ Para presentar sin instalar nada: abrir `dist/index.html` en Chrome (dejar `chac
 
 ## Integrantes
 Arnedo Mateo · Alderete Geronimo · Garcia Matar Francisco · Redel Tadeo · Soto Juan Ignacio
+
+## Control desde el celular
+1. Abrí la presentación desde su dirección publicada (Vercel) en la computadora.
+2. Tocá **Celular** (abajo) o la tecla `R`: aparece un QR.
+3. Escaneálo con el celular: se abre el control remoto (siguiente/atrás, ir a una diapositiva, pestañas y ejes de la diapositiva de contexto, mapa PHVA, play/pausa del video).
+Todo se refleja en vivo en la computadora y viceversa. Usa conexión directa (WebRTC con PeerJS): ambos dispositivos necesitan internet.

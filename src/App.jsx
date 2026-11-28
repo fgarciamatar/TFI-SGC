@@ -2,6 +2,8 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { motion, AnimatePresence, animate } from 'framer-motion'
 import { QRCodeSVG } from 'qrcode.react'
 import * as C from './content.js'
+import Remote from './Remote.jsx'
+import { startHost, remoteUrl, useUI, setUI, getUI } from './remote.js'
 import { Egg, Truck, Store, Users, Snowflake, Factory, ClipboardList, SearchCheck, Star, Scale, ListChecks, Target, UserRound, Bot, Play, Check, X, Warehouse, Sprout, Handshake, HeartPulse, ShieldCheck, Gavel, Briefcase, Receipt, Eye, Gem, Building2, Home } from 'lucide-react'
 
 const Ico = ({ I, size = 'clamp(40px,6.4vh,60px)' }) => (
@@ -230,8 +232,9 @@ function Stat({ to, suffix = '', label, i, dec = 0, text }) {
 }
 
 function Company() {
-  const [tab, setTab] = useState(0)
-  const [eje, setEje] = useState(0)
+  const { tab, eje } = useUI()
+  const setTab = (v) => setUI({ tab: v })
+  const setEje = (v) => setUI({ eje: v })
   const tabs = [['Quiénes somos', Building2], ['Misión y valores', Eye], ['Marco legal', Gavel], ['Impacto local', Handshake]]
   const panel = [
     // 0 · cadena
@@ -557,7 +560,7 @@ const Closing = () => (
 const VIEWS = { intro: Intro, problem: Problem, cover: Cover, qr: QR, company: Company, processmap: ProcessMap, foda: Foda, risks: Risks, policy: Policy, zoom: Zoom, bpmn: Bpmn, people: People, supplier: Supplier, survey: Survey, audit: Audit, findings: Findings, rootcause: RootCause, actions: Actions, video: Video, closing: Closing }
 
 /* ---------- app ---------- */
-export default function App() {
+function Presenter() {
   const [[idx, dir], setPos] = useState([0, 1])
   const [map, setMap] = useState(false)
   const touch = useRef(null)
@@ -577,6 +580,33 @@ export default function App() {
     }
     window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h)
   }, [go])
+
+  const ui = useUI()
+  const [rstat, setRstat] = useState({ online: false, count: 0 })
+  const [panel, setPanel] = useState(false)
+  const host = useRef(null)
+  const live = useRef({})
+  live.current = { idx, map, ui, go, setMap }
+  const getState = () => { const v = document.querySelector('video'); return { idx: live.current.idx, map: live.current.map, ui: getUI(), playing: !!(v && !v.paused) } }
+  useEffect(() => {
+    host.current = startHost({
+      getState, onStatus: setRstat,
+      onCommand: (m) => {
+        const L = live.current
+        if (m.t === 'next') L.go(c => c + 1)
+        else if (m.t === 'prev') L.go(c => c - 1)
+        else if (m.t === 'go') L.go(m.n)
+        else if (m.t === 'map') L.setMap(x => !x)
+        else if (m.t === 'ui') setUI(m.v)
+        else if (m.t === 'video') { const v = document.querySelector('video'); if (!v) return; if (m.a === 'restart') { v.currentTime = 0; v.play() } else v.paused ? v.play() : v.pause() }
+      },
+    })
+    const bc = () => host.current && host.current.send()
+    document.addEventListener('play', bc, true); document.addEventListener('pause', bc, true)
+    return () => { document.removeEventListener('play', bc, true); document.removeEventListener('pause', bc, true); host.current && host.current.stop() }
+  }, [])
+  useEffect(() => { host.current && host.current.send() }, [idx, map, ui, rstat.count])
+  useEffect(() => { const k = (e) => { if (e.key.toLowerCase() === 'r') setPanel(p => !p) }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [])
 
   const s = SLIDES[idx], View = VIEWS[s.type], dark = s.dark
   const variants = {
@@ -602,9 +632,22 @@ export default function App() {
       <div className="hud" style={{ color: dark ? '#fff' : undefined }}>
         <button className="btn" onClick={() => go(c => c - 1)} aria-label="Anterior">←</button>
         <div className="dots">{SLIDES.map((x, i) => <button key={x.id} title={`${i + 1}. ${x.label}`} className={'dot' + (i === idx ? ' on' : '')} onClick={() => go(i)} />)}</div>
+        <button className="btn txt" onClick={() => setPanel(true)} title="Controlar desde el celular (R)"><span style={{ display: 'inline-block', width: 9, height: 9, borderRadius: '50%', marginRight: 8, background: rstat.count ? '#16a34a' : rstat.online ? '#f59e0b' : '#a8a29e' }} />Celular{rstat.count ? ` (${rstat.count})` : ''}</button>
         <button className="btn txt" onClick={() => setMap(true)}>Mapa PHVA</button>
         <button className="btn" onClick={() => go(c => c + 1)} aria-label="Siguiente">→</button>
       </div>
+
+      <AnimatePresence>{panel && (
+        <motion.div className="mapov" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setPanel(false)}>
+          <div onClick={e => e.stopPropagation()} style={{ background: '#fff', color: 'var(--ink)', borderRadius: 28, padding: 'clamp(18px,3vh,32px)', textAlign: 'center', maxWidth: 380 }}>
+            <div className="kicker" style={{ justifyContent: 'center' }}>Control desde el celular</div>
+            <div style={{ margin: '16px auto' }}>{remoteUrl() ? <QRCodeSVG value={remoteUrl()} size={Math.min(250, window.innerHeight * .4)} /> : <p style={{ color: '#b45309', fontWeight: 700 }}>Abrí la presentación desde su dirección de Vercel (no desde el archivo local) para generar el QR.</p>}</div>
+            <p style={{ fontWeight: 700 }}>Escaneá el QR con la cámara del celular</p>
+            <p style={{ color: 'var(--muted)', fontSize: 14, margin: '6px 0 10px' }}>{rstat.count ? `${rstat.count} celular(es) conectado(s)` : rstat.online ? 'Esperando conexión…' : rstat.error ? `Sin conexión (${rstat.error})` : 'Conectando con el servidor…'}</p>
+            
+            <p style={{ color: 'var(--muted)', fontSize: 12, marginTop: 8 }}>Tecla R para abrir/cerrar · clic afuera para cerrar</p>
+          </div>
+        </motion.div>)}</AnimatePresence>
 
       <AnimatePresence>{map && (
         <motion.div className="mapov" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMap(false)}>
@@ -614,4 +657,9 @@ export default function App() {
         </motion.div>)}</AnimatePresence>
     </div>
   )
+}
+
+export default function App() {
+  const room = new URLSearchParams(location.search).get('remote')
+  return room ? <Remote room={room} /> : <Presenter />
 }

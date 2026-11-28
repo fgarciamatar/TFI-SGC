@@ -100,7 +100,7 @@ export const SLIDES = [
   { id: 1, type: 'problem', stage: null, dark: true, label: 'El problema' },
   { id: 2, type: 'cover', stage: null, label: 'Portada y mapa PHVA' },
   { id: 3, type: 'qr', stage: null, label: 'Encuesta QR' },
-  { id: 4, type: 'company', stage: 'P', label: 'La empresa' },
+  { id: 4, type: 'company', stage: 'P', label: 'Contexto: quiénes somos' },
   { id: 5, type: 'processmap', stage: 'P', label: 'Mapa de procesos' },
   { id: 6, type: 'foda', stage: 'P', label: 'FODA' },
   { id: 7, type: 'risks', stage: 'P', label: 'Riesgos y oportunidades' },
