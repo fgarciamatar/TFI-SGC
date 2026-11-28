@@ -314,9 +314,12 @@ const DArrow = ({ v, delay = 0 }) => (
   </motion.svg>
 )
 const PBox = ({ t, hl, d = 0, grow }) => (
-  <motion.div initial={{ opacity: 0, y: 18, scale: .9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: .9 + d * .07, type: 'spring', stiffness: 160, damping: 15 }}
-    whileHover={{ y: -4, scale: 1.05 }}
-    style={{ background: hl ? '#fff' : '#ececea', color: 'var(--ink2)', borderRadius: 8, padding: 'clamp(6px,1.3vh,12px) clamp(8px,1vw,14px)', textAlign: 'center', fontWeight: hl ? 800 : 600, fontSize: 'clamp(10px,1.7vh,15px)', lineHeight: 1.2, minWidth: grow ? 0 : 'clamp(86px,10vw,140px)', flex: grow ? '1 1 0' : undefined, display: 'grid', placeItems: 'center', boxShadow: hl ? '0 0 0 3px #ff6b00, 0 10px 24px #ff6b0066' : '0 2px 6px #0002', animation: hl ? 'pulse 2s infinite' : 'none', cursor: 'default' }}>{t}</motion.div>
+  <motion.div initial={{ opacity: 0, y: 18, scale: .9 }} animate={{ opacity: 1, y: 0, scale: hl ? 1.14 : 1 }} transition={{ delay: .9 + d * .07, type: 'spring', stiffness: 160, damping: 15 }}
+    whileHover={{ y: -4, scale: hl ? 1.2 : 1.05 }}
+    style={{ position: 'relative', zIndex: hl ? 3 : 1, background: hl ? 'linear-gradient(135deg,#ff6b00,#ff8a2b)' : '#ececea', color: hl ? '#fff' : 'var(--ink2)', borderRadius: hl ? 12 : 8, padding: hl ? 'clamp(8px,1.6vh,15px) clamp(12px,1.4vw,20px)' : 'clamp(6px,1.3vh,12px) clamp(8px,1vw,14px)', textAlign: 'center', fontWeight: hl ? 900 : 600, fontSize: hl ? 'clamp(12px,2.1vh,19px)' : 'clamp(10px,1.7vh,15px)', lineHeight: 1.2, minWidth: grow ? 0 : 'clamp(86px,10vw,140px)', flex: grow ? '1 1 0' : undefined, display: 'grid', placeItems: 'center', boxShadow: hl ? '0 14px 34px #ff6b00aa' : '0 2px 6px #0002', outline: hl ? '3px solid #fff' : 'none', outlineOffset: hl ? 2 : 0, animation: hl ? 'pulse 1.8s infinite' : 'none', cursor: 'default' }}>
+    {hl && <motion.span initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 1.6 }}
+      style={{ position: 'absolute', top: '50%', left: '100%', marginLeft: 14, marginTop: '-0.9em', background: '#1c1917', color: '#fff', borderRadius: 99, padding: '3px 10px', whiteSpace: 'nowrap', font: '800 clamp(8px,1.25vh,11px) var(--bd-f)', letterSpacing: '.12em', textTransform: 'uppercase', boxShadow: '0 4px 10px #0004' }}>★ Proceso elegido</motion.span>}
+    {t}</motion.div>
 )
 const PGroup = ({ title, color, rows, d = 0, style, grow }) => (
   <motion.div initial={{ opacity: 0, scale: .92 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: .4 + d * .15, duration: .7, ease: EASE }}
