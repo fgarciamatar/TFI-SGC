@@ -47,6 +47,14 @@ export default function Remote({ room }) {
   const [GUION, setGuion] = useState(null)
   const [pin, setPin] = useState('')
   const [gerr, setGerr] = useState('')
+  const [gon, setGon] = useState(() => { try { return localStorage.getItem('gz-on') === '1' } catch (e) { return false } })
+  const taps = useRef({ n: 0, t: 0 })
+  // gesto secreto: 5 toques seguidos sobre el título de arriba muestran u ocultan el guion
+  const secreto = () => {
+    const now = Date.now(), k = taps.current
+    k.n = now - k.t < 700 ? k.n + 1 : 1; k.t = now
+    if (k.n >= 5) { k.n = 0; setGon(v => { const n = !v; try { localStorage.setItem('gz-on', n ? '1' : '0') } catch (e) {} return n }) }
+  }
   const abrir = (p) => descifrar(p).then(g => { setGuion(g); setGerr(''); try { localStorage.setItem('gz-pin', p) } catch (e) {} }).catch(e => { setGerr(e.message === 'nocrypto' ? 'Este navegador no permite abrirlo desde esta dirección (hace falta https).' : 'PIN incorrecto'); try { localStorage.removeItem('gz-pin') } catch (x) {} })
   useEffect(() => { const p = getPin(); if (p) abrir(p) }, [])
   const cerrarGuion = () => { try { localStorage.removeItem('gz-pin') } catch (e) {} setGuion(null); setPin('') }
@@ -71,7 +79,7 @@ export default function Remote({ room }) {
     <div className="rc" ref={root}>
       <style>{css}</style>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <span className="lab">Control remoto · Mi Chacra</span>
+        <span className="lab" onClick={secreto} style={{ userSelect: 'none' }}>Control remoto · Mi Chacra</span>
         <span className="st">{ok ? '● Conectado' : conn.startsWith('error') ? '✕ ' + conn : '… ' + (conn === 'lost' ? 'reconectando' : 'conectando')}</span>
       </div>
       <div className="card">
@@ -126,10 +134,9 @@ export default function Remote({ room }) {
         </div>)}
 
 
-      {!GUION ? (
+      {!gon ? null : !GUION ? (
         <div className="card">
-          <span className="lab">Guion del orador · privado</span>
-          <span className="st">Solo se ve en el celular donde ingreses tu PIN.</span>
+          <span className="lab">PIN</span>
           <div className="row">
             <input value={pin} onChange={e => setPin(e.target.value)} inputMode="numeric" type="password" placeholder="PIN" autoComplete="off"
               style={{ flex: 1, minWidth: 0, padding: 14, borderRadius: 14, border: 0, background: '#292524', color: '#fff', fontSize: 18 }} />
@@ -149,7 +156,7 @@ export default function Remote({ room }) {
               : <p key={i} className={k === 'n' ? 'gn' : k === 'b' ? 'gb' : ''}>{t}</p>))}
           {!GUION[idx] && <p className="st">Sin guion para esta diapositiva.</p>}
         </div>
-        <button className="sm" onClick={cerrarGuion}>Ocultar guion en este celular</button>
+        <button className="sm" onClick={cerrarGuion}>Borrar PIN de este celular</button>
       </div>)}
 
       <div className="row">
