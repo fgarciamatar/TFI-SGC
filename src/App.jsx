@@ -803,52 +803,27 @@ const RootCause = () => (
 
 const HZC = { M: '#dc2626', m: '#f59e0b', o: '#0ea5a4', om: '#16a34a' }
 const Actions = () => {
-  const { hz } = useUI()
-  const H = C.HALLAZGOS, cur = H[hz], col = HZC[cur.k]
-  const set = (v) => setUI({ hz: (v + H.length) % H.length })
-  const blocks = [['Hallazgo', cur.h, AlertTriangle, col, '#fff'], ['Acción', cur.a, Wrench, '#ff6b00', '#fff7ed'], ['Verificación', cur.v, BadgeCheck, '#16a34a', '#f0fdf4']]
+  const H = C.HALLAZGOS
+  const cols = '86px minmax(0,1fr) 22px minmax(0,1.05fr) 22px minmax(0,1fr)'
   return (
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
       <Head stage="A" kicker="Bloque 9 · 11 hallazgos de la auditoría A00/2026" title={<>Hallazgo → acción → <em>verificación</em></>} wide />
-      <div className="body" style={{ gridTemplateColumns: 'minmax(0,.8fr) minmax(0,1.5fr)', display: 'grid', gap: 'clamp(12px,2vw,28px)', alignItems: 'stretch' }}>
-        <div style={{ display: 'grid', gap: 'clamp(3px,.7vh,7px)', alignContent: 'center' }}>
-          {H.map((h, i) => (
-            <R key={h.c} i={1.5 + i * .25} x={-30} y={0}>
-              <motion.button onClick={() => set(i)} whileHover={{ x: 6 }} animate={{ background: i === hz ? '#fff7ed' : '#ffffff', borderColor: i === hz ? '#ff6b00' : '#e7e5e4' }}
-                style={{ width: '100%', display: 'flex', alignItems: 'center', gap: 10, padding: 'clamp(4px,.9vh,9px) 12px', borderRadius: 12, border: '2px solid', cursor: 'pointer', textAlign: 'left', font: '600 clamp(11px,1.7vh,15px) var(--bd-f)', color: 'var(--ink)' }}>
-                <span style={{ minWidth: 58, textAlign: 'center', padding: '2px 0', borderRadius: 99, background: HZC[h.k], color: '#fff', font: '800 clamp(10px,1.4vh,13px) var(--hd)' }}>{h.c}</span>
-                <span style={{ flex: 1, lineHeight: 1.2 }}>{h.t}</span>
-                {h.ch ? <span title="Se resuelve con ChacraChat" style={{ width: 8, height: 8, borderRadius: '50%', background: '#ff6b00' }} /> : null}
-              </motion.button>
-            </R>))}
-          <R i={5}><div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', fontSize: 'clamp(9px,1.35vh,12px)', color: 'var(--grey)', marginTop: 4 }}>
-            {[['NC mayor', 'M'], ['NC menor', 'm'], ['Observación', 'o'], ['Oportunidad', 'om']].map(([n, k]) => <span key={k}><i style={{ display: 'inline-block', width: 9, height: 9, borderRadius: '50%', background: HZC[k], marginRight: 4 }} />{n}</span>)}
-            <span><i style={{ display: 'inline-block', width: 8, height: 8, borderRadius: '50%', background: '#ff6b00', marginRight: 4 }} />resuelto con ChacraChat (8 de 11)</span></div></R>
-        </div>
-        <AnimatePresence mode="wait">
-          <motion.div key={hz} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: .4, ease: EASE }} style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(6px,1.2vh,12px)', justifyContent: 'center' }}>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-              <span className="chip" style={{ background: col, color: '#fff', border: 0 }}>{cur.c} · {cur.tipo}</span>
-              <span className="chip">ISO 9001 · {cur.cl}</span>
-              <span className="chip">{cur.r}</span>
-              <span className="chip">Plazo {cur.p}</span>
-            </div>
-            <h3 style={{ fontSize: 'clamp(18px,3.2vh,30px)', margin: 0 }}>{cur.t}</h3>
-            {blocks.map(([lab, txt, I, c, bg], i) => (
-              <div key={lab}>
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .15 + i * .18, ease: EASE, duration: .6 }}
-                  style={{ display: 'flex', gap: 14, padding: 'clamp(8px,1.5vh,16px) 16px', background: bg, border: '1px solid #e7e5e4', borderLeft: `6px solid ${c}`, borderRadius: 14 }}>
-                  <Ico I={I} size="clamp(34px,5.4vh,48px)" />
-                  <div><div className="kicker" style={{ color: c }}>{lab}</div><p style={{ fontSize: 'clamp(12px,1.95vh,17px)', margin: '2px 0 0', lineHeight: 1.35 }}>{txt}</p></div>
-                </motion.div>
-                {i < 2 && <motion.div animate={{ y: [0, 4, 0] }} transition={{ repeat: Infinity, duration: 1.4 }} style={{ textAlign: 'center', color: 'var(--or)', lineHeight: 0, marginTop: 4 }}><ArrowDown size={20} /></motion.div>}
-              </div>))}
-            <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end', alignItems: 'center' }}>
-              <span style={{ fontSize: 'clamp(10px,1.5vh,14px)', color: 'var(--grey)' }}>{hz + 1} de {H.length}</span>
-              <button className="btn" onClick={() => set(hz - 1)}>←</button><button className="btn" onClick={() => set(hz + 1)}>→</button>
-            </div>
-          </motion.div>
-        </AnimatePresence>
+      <div className="body" style={{ flexDirection: 'column', justifyContent: 'center', gap: 'clamp(3px,.7vh,7px)' }}>
+        <R i={1}><div style={{ display: 'grid', gridTemplateColumns: cols, gap: 8, alignItems: 'center', font: '800 clamp(10px,1.5vh,14px) var(--hd)', letterSpacing: '.12em', textTransform: 'uppercase', padding: '0 10px' }}>
+          <span /><span style={{ color: '#dc2626' }}>Hallazgo</span><span /><span style={{ color: 'var(--or)' }}>Acción</span><span /><span style={{ color: '#16a34a' }}>Verificación</span></div></R>
+        {H.map((h, i) => (
+          <motion.div key={h.c} initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: .5 + i * .1, duration: .6, ease: EASE }} whileHover={{ x: 6, borderColor: '#ff6b00' }}
+            style={{ display: 'grid', gridTemplateColumns: cols, gap: 8, alignItems: 'center', padding: 'clamp(4px,.9vh,9px) 10px', background: '#fff', border: '1.5px solid #e7e5e4', borderLeft: `6px solid ${HZC[h.k]}`, borderRadius: 12, fontSize: 'clamp(10.5px,1.6vh,15px)', lineHeight: 1.22 }}>
+            <span title={h.tipo} style={{ textAlign: 'center', padding: '2px 0', borderRadius: 99, background: HZC[h.k], color: '#fff', font: '800 clamp(10px,1.4vh,13px) var(--hd)' }}>{h.c}</span>
+            <span style={{ fontWeight: 600 }}>{h.hs}</span>
+            <ArrowRight size={16} color="#ff6b00" />
+            <span style={{ fontWeight: 600, color: 'var(--or-h)' }}>{h.as}</span>
+            <ArrowRight size={16} color="#ff6b00" />
+            <span>{h.vs}</span>
+          </motion.div>))}
+        <R i={6}><div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 'clamp(9px,1.35vh,12px)', color: 'var(--grey)' }}>
+          {[['NC mayor', 'M'], ['NC menor', 'm'], ['Observación', 'o'], ['Oportunidad de mejora', 'om']].map(([n, k]) => <span key={k}><i style={{ display: 'inline-block', width: 9, height: 9, borderRadius: '50%', background: HZC[k], marginRight: 4 }} />{n}</span>)}
+          <b>ChacraChat resuelve 8 de los 11 hallazgos</b></div></R>
       </div>
     </div>
   )
