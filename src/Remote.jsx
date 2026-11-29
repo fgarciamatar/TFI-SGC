@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { SLIDES, BPMN_VIEWS } from './content.js'
 import { startClient } from './remote.js'
+import { GUION } from './guion.js'
 
 const TABS = ['Quiénes somos', 'Misión y valores', 'Marco legal', 'Impacto local']
 const EJES = ['Sanitario', 'Transporte', 'Laboral', 'Comercial']
@@ -11,7 +12,7 @@ const css = `
 .rc .row{display:flex;gap:10px}
 .rc button{border:0;border-radius:18px;font:800 18px Outfit,sans-serif;color:#fff;background:#292524;padding:16px;cursor:pointer;touch-action:manipulation}
 .rc button:active{transform:scale(.96)}
-.rc .big{flex:1;font-size:26px;padding:28px 10px;background:#ff6b00;box-shadow:0 10px 26px #ff6b0044}
+.rc .big{flex:1;font-size:24px;padding:20px 10px;background:#ff6b00;box-shadow:0 10px 26px #ff6b0044}
 .rc .big.prev{background:#44403c;box-shadow:none;flex:.6}
 .rc .on{background:#ff6b00}
 .rc .sm{font-size:14px;padding:12px 8px;flex:1}
@@ -20,9 +21,20 @@ const css = `
 .rc select{width:100%;padding:14px;border-radius:14px;background:#292524;color:#fff;border:0;font-size:15px}
 .rc .bar{height:6px;border-radius:9px;background:#292524;overflow:hidden}.rc .bar i{display:block;height:100%;background:#ff6b00;transition:width .4s}
 .rc .st{font-size:12px;color:#a8a29e}
+.rc .nav{position:sticky;bottom:-14px;margin:auto -14px -14px;padding:10px 14px 14px;background:linear-gradient(#0c0a0900,#0c0a09 28%);z-index:5}
+.rc .gz{display:grid;gap:12px;line-height:1.5}
+.rc .gz p{margin:0;color:#f5f5f4}
+.rc .gz .gl{font:800 12px 'Plus Jakarta Sans';letter-spacing:.12em;text-transform:uppercase;color:#fff;background:#ff6b00;border-radius:99px;padding:4px 12px;justify-self:start;margin-top:6px}
+.rc .gz .gn{color:#fbbf24;font-style:italic;border-left:3px solid #fbbf24;padding-left:10px}
+.rc .gz .gb{color:#d6d3d1;padding-left:12px;border-left:3px solid #44403c}
+.rc .fz{font-size:16px;padding:6px 14px;border-radius:12px}
 `
 
+const getFz = () => { try { return +localStorage.getItem('gz') || 19 } catch (e) { return 19 } }
+
 export default function Remote({ room }) {
+  const [fz, setFz] = useState(getFz)
+  const bump = (d) => setFz(v => { const n = Math.max(14, Math.min(34, v + d)); try { localStorage.setItem('gz', n) } catch (e) {} return n })
   const [st, setSt] = useState(null)
   const [conn, setConn] = useState('connecting')
   const cl = useRef(null)
@@ -36,9 +48,11 @@ export default function Remote({ room }) {
   const nxt = SLIDES[idx + 1]
   const ui = (st && st.ui) || { tab: 0, eje: 0 }
   const ok = conn === 'connected'
+  const root = useRef(null)
+  useEffect(() => { if (root.current) root.current.scrollTo({ top: 0 }) }, [idx])
 
   return (
-    <div className="rc">
+    <div className="rc" ref={root}>
       <style>{css}</style>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <span className="lab">Control remoto · Mi Chacra</span>
@@ -49,10 +63,6 @@ export default function Remote({ room }) {
         <h2>{s.label}</h2>
         <div className="bar"><i style={{ width: ((idx + 1) / SLIDES.length * 100) + '%' }} /></div>
         {nxt && <span className="st">Sigue: {nxt.label}</span>}
-      </div>
-      <div className="row">
-        <button className="big prev" onClick={() => send({ t: 'prev' })}>← Atrás</button>
-        <button className="big" onClick={() => send({ t: 'next' })}>Siguiente →</button>
       </div>
 
       {s.type === 'company' && (
@@ -99,6 +109,20 @@ export default function Remote({ room }) {
           </div>
         </div>)}
 
+
+      <div className="card">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span className="lab">Lo que tenés que decir · diapositiva {idx + 1}</span>
+          <span style={{ display: 'flex', gap: 6 }}><button className="fz" onClick={() => bump(-2)}>A−</button><button className="fz" onClick={() => bump(2)}>A+</button></span>
+        </div>
+        <div className="gz" style={{ fontSize: fz }}>
+          {(GUION[idx] ? GUION[idx].s : []).map(([k, t], i) => (
+            k === 'l' ? <span key={i} className="gl">{t.replace(/:$/, '')}</span>
+              : <p key={i} className={k === 'n' ? 'gn' : k === 'b' ? 'gb' : ''}>{t}</p>))}
+          {!GUION[idx] && <p className="st">Sin guion para esta diapositiva.</p>}
+        </div>
+      </div>
+
       <div className="row">
         <button className="sm" onClick={() => send({ t: 'map' })}>{st && st.map ? 'Cerrar mapa PHVA' : 'Mostrar mapa PHVA'}</button>
         <button className="sm" onClick={() => send({ t: 'go', n: 0 })}>Ir al inicio</button>
@@ -110,6 +134,11 @@ export default function Remote({ room }) {
         </select>
       </div>
       <span className="st" style={{ textAlign: 'center', paddingBottom: 8 }}>Sala {room}</span>
+
+      <div className="nav row">
+        <button className="big prev" onClick={() => send({ t: 'prev' })}>← Atrás</button>
+        <button className="big" onClick={() => send({ t: 'next' })}>Siguiente →</button>
+      </div>
     </div>
   )
 }
