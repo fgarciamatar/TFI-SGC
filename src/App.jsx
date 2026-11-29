@@ -804,26 +804,42 @@ const RootCause = () => (
 const HZC = { M: '#dc2626', m: '#f59e0b', o: '#0ea5a4', om: '#16a34a' }
 const Actions = () => {
   const H = C.HALLAZGOS
-  const cols = '86px minmax(0,1fr) 22px minmax(0,1.05fr) 22px minmax(0,1fr)'
+  const cols = '82px minmax(0,1.1fr) 16px minmax(0,1fr) 16px minmax(0,1.25fr) 16px minmax(0,1fr)'
+  const CC = ['', '#7c3aed', '#2563eb', '#db2777']
   return (
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-      <Head stage="A" kicker="Bloque 9 · 11 hallazgos de la auditoría A00/2026" title={<>Hallazgo → acción → <em>verificación</em></>} wide />
-      <div className="body" style={{ flexDirection: 'column', justifyContent: 'center', gap: 'clamp(3px,.7vh,7px)' }}>
-        <R i={1}><div style={{ display: 'grid', gridTemplateColumns: cols, gap: 8, alignItems: 'center', font: '800 clamp(10px,1.5vh,14px) var(--hd)', letterSpacing: '.12em', textTransform: 'uppercase', padding: '0 10px' }}>
-          <span /><span style={{ color: '#dc2626' }}>Hallazgo</span><span /><span style={{ color: 'var(--or)' }}>Acción</span><span /><span style={{ color: '#16a34a' }}>Verificación</span></div></R>
-        {H.map((h, i) => (
-          <motion.div key={h.c} initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: .5 + i * .1, duration: .6, ease: EASE }} whileHover={{ x: 6, borderColor: '#ff6b00' }}
-            style={{ display: 'grid', gridTemplateColumns: cols, gap: 8, alignItems: 'center', padding: 'clamp(4px,.9vh,9px) 10px', background: '#fff', border: '1.5px solid #e7e5e4', borderLeft: `6px solid ${HZC[h.k]}`, borderRadius: 12, fontSize: 'clamp(10.5px,1.6vh,15px)', lineHeight: 1.22 }}>
-            <span title={h.tipo} style={{ textAlign: 'center', padding: '2px 0', borderRadius: 99, background: HZC[h.k], color: '#fff', font: '800 clamp(10px,1.4vh,13px) var(--hd)' }}>{h.c}</span>
-            <span style={{ fontWeight: 600 }}>{h.hs}</span>
-            <ArrowRight size={16} color="#ff6b00" />
-            <span style={{ fontWeight: 600, color: 'var(--or-h)' }}>{h.as}</span>
-            <ArrowRight size={16} color="#ff6b00" />
-            <span>{h.vs}</span>
-          </motion.div>))}
-        <R i={6}><div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 'clamp(9px,1.35vh,12px)', color: 'var(--grey)' }}>
-          {[['NC mayor', 'M'], ['NC menor', 'm'], ['Observación', 'o'], ['Oportunidad de mejora', 'om']].map(([n, k]) => <span key={k}><i style={{ display: 'inline-block', width: 9, height: 9, borderRadius: '50%', background: HZC[k], marginRight: 4 }} />{n}</span>)}
-          <b>ChacraChat resuelve 8 de los 11 hallazgos</b></div></R>
+      <Head stage="A" kicker="Bloque 9 · 11 hallazgos de la auditoría A00/2026 · PDCA dentro de cada hallazgo" title={<span style={{ fontSize: '.78em', whiteSpace: 'nowrap' }}>Hallazgo → causa → acción → <em>eficacia</em></span>} wide />
+      <div className="body" style={{ flexDirection: 'column', justifyContent: 'center', gap: 'clamp(2px,.45vh,5px)' }}>
+        <R i={1}><div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr 2fr', gap: 6, marginBottom: 4 }}>
+          {C.PDCA_ACT.map(([l, t, d, col], i) => (
+            <motion.div key={t} initial={{ opacity: 0, y: -14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .3 + i * .12 }}
+              style={{ display: 'flex', gap: 8, alignItems: 'center', padding: 'clamp(3px,.7vh,7px) 10px', background: '#fff', border: `1.5px solid ${col}`, borderRadius: 12, position: 'relative' }}>
+              <b style={{ minWidth: 24, height: 24, borderRadius: '50%', background: col, color: '#fff', display: 'grid', placeItems: 'center', font: '800 13px var(--hd)' }}>{l}</b>
+              <div style={{ lineHeight: 1.15 }}><div style={{ font: '800 clamp(10.5px,1.55vh,14px) var(--bd-f)' }}>{t}</div><div style={{ fontSize: 'clamp(8.5px,1.25vh,11.5px)', color: 'var(--grey)' }}>{d}</div></div>
+              {i < 4 && <ArrowRight size={14} color={col} style={{ position: 'absolute', right: -11, zIndex: 2, background: '#fafaf9', borderRadius: 99 }} />}
+            </motion.div>))}
+        </div></R>
+        <R i={1.3}><div style={{ display: 'grid', gridTemplateColumns: cols, gap: 6, alignItems: 'center', font: '800 clamp(9.5px,1.4vh,13px) var(--hd)', letterSpacing: '.1em', textTransform: 'uppercase', padding: '0 10px' }}>
+          <span /><span style={{ color: '#dc2626' }}>Hallazgo</span><span /><span style={{ color: '#7c3aed' }}>Causa raíz</span><span /><span style={{ color: 'var(--or)' }}>Acción</span><span /><span style={{ color: '#16a34a' }}>Eficacia</span></div></R>
+        {H.map((h, i) => {
+          const ex = h.ex
+          return (
+            <motion.div key={h.c} initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: .6 + i * .09, duration: .6, ease: EASE }} whileHover={{ x: 6, borderColor: '#ff6b00' }}
+              style={{ position: 'relative', display: 'grid', gridTemplateColumns: cols, gap: 6, alignItems: 'center', padding: ex ? 'clamp(4px,.8vh,9px) 10px' : 'clamp(2px,.5vh,5px) 10px', background: ex ? '#fff7ed' : '#fff', border: ex ? '3px solid #ff6b00' : '1.5px solid #e7e5e4', borderLeft: ex ? '8px solid #ff6b00' : `6px solid ${HZC[h.k]}`, borderRadius: 12, fontSize: 'clamp(10px,1.5vh,14px)', lineHeight: 1.2, margin: ex ? '3px 0' : 0 }}>
+              {ex && <span style={{ position: 'absolute', top: -10, right: 14, background: '#ff6b00', color: '#fff', font: '800 10px var(--hd)', letterSpacing: '.12em', padding: '2px 10px', borderRadius: 99 }}>EJEMPLO COMPLETO</span>}
+              <span title={h.tipo} style={{ textAlign: 'center', padding: '2px 0', borderRadius: 99, background: HZC[h.k], color: '#fff', font: '800 clamp(9.5px,1.35vh,12.5px) var(--hd)' }}>{h.c}</span>
+              <span style={{ fontWeight: 600 }}>{ex ? ex.h : h.hs}{ex && <small style={{ display: 'block', fontWeight: 500, color: 'var(--grey)' }}>Corrección: {ex.corr}</small>}</span>
+              <ArrowRight size={14} color="#ff6b00" />
+              <span><b style={{ display: 'inline-block', padding: '1px 8px', marginRight: 6, borderRadius: 99, background: CC[h.cr], color: '#fff', font: '800 clamp(9px,1.25vh,11.5px) var(--hd)' }}>Causa {h.cr}</b>{ex ? ex.cr : C.CAUSAS_RAIZ[h.cr - 1]}</span>
+              <ArrowRight size={14} color="#ff6b00" />
+              <span style={{ fontWeight: 600, color: 'var(--or-h)' }}>{ex ? ex.a : h.as}</span>
+              <ArrowRight size={14} color="#ff6b00" />
+              <span>{ex ? ex.e : h.vs}</span>
+            </motion.div>)
+        })}
+        <R i={6}><div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 'clamp(9px,1.3vh,12px)', color: 'var(--grey)', alignItems: 'center' }}>
+          <span>Causas raíz del TFI: 1 sin sistema integrado · 2 documentación sin control · 3 sin medición ni registro</span>
+          <span>· ChacraChat resuelve 8 de los 11 hallazgos</span></div></R>
       </div>
     </div>
   )
