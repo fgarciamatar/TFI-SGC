@@ -150,3 +150,9 @@ export const PASOS = [
 ]
 export const RETENCION = [['REG-VTA-02 Pedido', '2 años'], ['REG-VTA-03 Planilla', '12 meses'], ['REG-VTA-04 Autorizaciones', '12 meses'], ['REG-VTA-05 Factura', '10 años'], ['REG-VTA-06 Hoja de ruta', '3 meses'], ['Chats de WhatsApp', '6 meses']]
 export const BPMN_VIEWS = ['General', '1 · Verificación', '2 · Stock y autorización', '3 · Confirmación y facturación']
+
+// Planilla de respuestas (Google Sheets). Debe estar compartida como "Cualquier persona con el enlace: Lector".
+export const SHEET_ID = '1N9S1i2XWYepFPDPyWJC8LYTmGeXks-owZ5iheVQveZs'
+export const SHEET_GID = '862426352'
+// Opcional: si usás Archivo > Compartir > Publicar en la web (formato CSV), pegá acá esa URL y se usa en lugar de la anterior.
+export const SHEET_CSV_URL = ''

@@ -672,8 +672,53 @@ const Supplier = () => (
   </div>
 )
 
+
+function parseCSV(t) {
+  const rows = []; let r = [], f = '', q = false
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i]
+    if (q) { if (ch === '"') { if (t[i + 1] === '"') { f += '"'; i++ } else q = false } else f += ch }
+    else if (ch === '"') q = true
+    else if (ch === ',') { r.push(f); f = '' }
+    else if (ch === '\n') { r.push(f); rows.push(r); r = []; f = '' }
+    else if (ch !== '\r') f += ch
+  }
+  if (f || r.length) { r.push(f); rows.push(r) }
+  return rows
+}
+const num = (v) => { const m = /^\s*(\d+(?:[.,]\d+)?)/.exec(v || ''); return m ? parseFloat(m[1].replace(',', '.')) : null }
+const mean = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null
+function summarize(text) {
+  const rows = parseCSV(text).filter(r => r.some(x => x && x.trim()))
+  if (rows.length < 2) return null
+  const head = rows[0], data = rows.slice(1)
+  const col = (test) => head.map((h, i) => test(h.trim()) ? i : -1).filter(i => i >= 0)
+  const avg = (idx) => mean(data.flatMap(r => idx.map(i => num(r[i])).filter(x => x !== null)))
+  const letters = ['A', 'B', 'C', 'D', 'E']
+  const dims = C.SURVEY_DIMS.map((d, i) => ({ ...d, v: avg(col(h => h.startsWith(letters[i] + '. '))) }))
+  if (dims.some(d => d.v === null)) return null
+  return { dims, n: data.length, general: avg(col(h => /^16\./.test(h))), recom: avg(col(h => /^17\./.test(h))) }
+}
+function useSheet() {
+  const [st, setSt] = useState({ live: null, error: false })
+  useEffect(() => {
+    let stop = false
+    const url = C.SHEET_CSV_URL || `https://docs.google.com/spreadsheets/d/${C.SHEET_ID}/gviz/tq?tqx=out:csv&gid=${C.SHEET_GID}`
+    const load = () => fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' })
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.text() })
+      .then(t => { if (!stop) setSt({ live: summarize(t), error: false, at: new Date() }) })
+      .catch(() => { if (!stop) setSt(s => ({ ...s, error: true })) })
+    load(); const id = setInterval(load, 5000)
+    return () => { stop = true; clearInterval(id) }
+  }, [])
+  return st
+}
+
 function Survey() {
-  const [dims, setDims] = useState(C.SURVEY_DIMS)
+  const [manual, setDims] = useState(C.SURVEY_DIMS)
+  const sh = useSheet()
+  const live = sh.live
+  const dims = live ? live.dims : manual
   const isc = dims.reduce((a, d) => a + d.w * ((d.v - 1) / 4 * 100), 0)
   const meta = 85, ok = isc >= meta
   const R_ = 80, circ = 2 * Math.PI * R_
@@ -685,10 +730,12 @@ function Survey() {
           {dims.map((d, i) => (
             <R key={d.k} i={2 + i} x={-40} y={0}><div className="card" style={{ padding: '12px 18px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: 'clamp(13px,2vh,18px)' }}><span>{d.k} <small style={{ color: 'var(--muted)' }}>· peso {Math.round(d.w * 100)} %</small></span><span style={{ color: 'var(--or)' }}>{d.v.toFixed(1)} / 5</span></div>
-              <input type="range" min="1" max="5" step="0.1" value={d.v} style={{ width: '100%', accentColor: '#ff6b00' }}
-                onChange={e => setDims(dims.map((x, j) => j === i ? { ...x, v: +e.target.value } : x))} />
+              <input type="range" min="1" max="5" step="0.1" value={d.v} disabled={!!live} style={{ width: '100%', accentColor: '#ff6b00' }}
+                onChange={e => setDims(manual.map((x, j) => j === i ? { ...x, v: +e.target.value } : x))} />
             </div></R>))}
-          <span className="hint" style={{ justifySelf: 'start' }}>Demostración del método, no una medición real · ajustá los promedios con las respuestas del QR</span>
+          {live
+            ? <span className="hint" style={{ justifySelf: 'start' }}><motion.i animate={{ opacity: [1, .3, 1] }} transition={{ repeat: Infinity, duration: 1.4 }} style={{ display: 'inline-block', width: 9, height: 9, borderRadius: '50%', background: '#16a34a', marginRight: 8 }} />En vivo desde la planilla · {live.n} {live.n === 1 ? 'respuesta' : 'respuestas'}{live.general ? ` · satisfacción general ${live.general.toFixed(1)}/5` : ''}{live.recom ? ` · recomendaría ${live.recom.toFixed(1)}/5` : ''}</span>
+            : <span className="hint" style={{ justifySelf: 'start' }}>{sh.error ? 'Sin conexión con la planilla: valores de demostración (ajustables)' : 'Conectando con la planilla…'}</span>}
         </div>
         <R i={4} scale={.85}><div className="card" style={{ display: 'grid', placeItems: 'center', textAlign: 'center' }}>
           <svg viewBox="0 0 200 200" width="min(100%,32vh)"><circle cx="100" cy="100" r={R_} fill="none" stroke="#e7e5e4" strokeWidth="16" />
