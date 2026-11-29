@@ -86,6 +86,16 @@ export default function Remote({ room }) {
           <div className="row" style={{ flexWrap: 'wrap' }}>{BPMN_VIEWS.map((n, i) => <button key={n} className={'sm' + ((ui.bz || 0) === i ? ' on' : '')} style={{ flex: '1 1 45%' }} onClick={() => send({ t: 'ui', v: { bz: i } })}>{n}</button>)}</div>
         </div>)}
 
+      {s.type === 'actions' && (
+        <div className="card">
+          <span className="lab">Hallazgo ({(ui.hz || 0) + 1}/11)</span>
+          <div className="row">
+            <button className="sm" onClick={() => send({ t: 'ui', v: { hz: ((ui.hz || 0) + 10) % 11 } })}>← Anterior</button>
+            <button className="sm on" onClick={() => send({ t: 'ui', v: { hz: ((ui.hz || 0) + 1) % 11 } })}>Siguiente →</button>
+          </div>
+          <div className="row" style={{ flexWrap: 'wrap' }}>{Array.from({ length: 11 }, (_, i) => <button key={i} className={'sm' + ((ui.hz || 0) === i ? ' on' : '')} style={{ flex: '1 1 14%' }} onClick={() => send({ t: 'ui', v: { hz: i } })}>{i + 1}</button>)}</div>
+        </div>)}
+
       {s.type === 'video' && (
         <div className="card">
           <span className="lab">Video de ChacraChat</span>

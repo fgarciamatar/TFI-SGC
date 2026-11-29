@@ -14,7 +14,7 @@ function peerOpts() {
 }
 
 /* ---- estado compartido de los "items" interactivos (pestañas, ejes legales) ---- */
-let ui = { tab: 0, eje: 0, vfull: false, pi: false, step: 0, bz: 0 }
+let ui = { tab: 0, eje: 0, vfull: false, pi: false, step: 0, bz: 0, hz: 0 }
 const subs = new Set()
 export const getUI = () => ui
 export const setUI = (patch) => { ui = { ...ui, ...patch }; subs.forEach(f => f()) }
