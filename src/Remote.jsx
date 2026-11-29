@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { SLIDES, BPMN_VIEWS } from './content.js'
 import { startClient } from './remote.js'
-import { GUION } from './guion.js'
+import { GUION_ENC } from './guion.enc.js'
 
 const TABS = ['Quiénes somos', 'Misión y valores', 'Marco legal', 'Impacto local']
 const EJES = ['Sanitario', 'Transporte', 'Laboral', 'Comercial']
@@ -30,10 +30,26 @@ const css = `
 .rc .fz{font-size:16px;padding:6px 14px;border-radius:12px}
 `
 
+
+const unb64 = (s) => Uint8Array.from(atob(s), ch => ch.charCodeAt(0))
+async function descifrar(pin) {
+  if (!(window.crypto && crypto.subtle)) throw new Error('nocrypto')
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey'])
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: unb64(GUION_ENC.s), iterations: 200000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt'])
+  const buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(GUION_ENC.i) }, key, unb64(GUION_ENC.c))
+  return JSON.parse(new TextDecoder().decode(buf))
+}
+const getPin = () => { try { return localStorage.getItem('gz-pin') || '' } catch (e) { return '' } }
 const getFz = () => { try { return +localStorage.getItem('gz') || 19 } catch (e) { return 19 } }
 
 export default function Remote({ room }) {
   const [fz, setFz] = useState(getFz)
+  const [GUION, setGuion] = useState(null)
+  const [pin, setPin] = useState('')
+  const [gerr, setGerr] = useState('')
+  const abrir = (p) => descifrar(p).then(g => { setGuion(g); setGerr(''); try { localStorage.setItem('gz-pin', p) } catch (e) {} }).catch(e => { setGerr(e.message === 'nocrypto' ? 'Este navegador no permite abrirlo desde esta dirección (hace falta https).' : 'PIN incorrecto'); try { localStorage.removeItem('gz-pin') } catch (x) {} })
+  useEffect(() => { const p = getPin(); if (p) abrir(p) }, [])
+  const cerrarGuion = () => { try { localStorage.removeItem('gz-pin') } catch (e) {} setGuion(null); setPin('') }
   const bump = (d) => setFz(v => { const n = Math.max(14, Math.min(34, v + d)); try { localStorage.setItem('gz', n) } catch (e) {} return n })
   const [st, setSt] = useState(null)
   const [conn, setConn] = useState('connecting')
@@ -110,6 +126,18 @@ export default function Remote({ room }) {
         </div>)}
 
 
+      {!GUION ? (
+        <div className="card">
+          <span className="lab">Guion del orador · privado</span>
+          <span className="st">Solo se ve en el celular donde ingreses tu PIN.</span>
+          <div className="row">
+            <input value={pin} onChange={e => setPin(e.target.value)} inputMode="numeric" type="password" placeholder="PIN" autoComplete="off"
+              style={{ flex: 1, minWidth: 0, padding: 14, borderRadius: 14, border: 0, background: '#292524', color: '#fff', fontSize: 18 }} />
+            <button className="sm on" style={{ flex: '0 0 auto', padding: '12px 18px' }} onClick={() => abrir(pin)}>Ver</button>
+          </div>
+          {gerr && <span className="st" style={{ color: '#f87171' }}>{gerr}</span>}
+        </div>
+      ) : (
       <div className="card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <span className="lab">Lo que tenés que decir · diapositiva {idx + 1}</span>
@@ -121,7 +149,8 @@ export default function Remote({ room }) {
               : <p key={i} className={k === 'n' ? 'gn' : k === 'b' ? 'gb' : ''}>{t}</p>))}
           {!GUION[idx] && <p className="st">Sin guion para esta diapositiva.</p>}
         </div>
-      </div>
+        <button className="sm" onClick={cerrarGuion}>Ocultar guion en este celular</button>
+      </div>)}
 
       <div className="row">
         <button className="sm" onClick={() => send({ t: 'map' })}>{st && st.map ? 'Cerrar mapa PHVA' : 'Mostrar mapa PHVA'}</button>
