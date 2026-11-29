@@ -5,7 +5,7 @@ import * as C from './content.js'
 import { createPortal } from 'react-dom'
 import Remote from './Remote.jsx'
 import { startHost, remoteUrl, useUI, setUI, getUI } from './remote.js'
-import { Egg, Truck, Store, Users, Snowflake, Factory, ClipboardList, SearchCheck, Star, Scale, ListChecks, Target, UserRound, Bot, Play, Check, X, Warehouse, Sprout, Handshake, HeartPulse, ShieldCheck, Gavel, Briefcase, Receipt, Eye, Gem, Building2, Home } from 'lucide-react'
+import { Egg, Truck, Store, Users, Snowflake, Factory, ClipboardList, SearchCheck, Star, Scale, ListChecks, Target, UserRound, Bot, Play, Check, X, Warehouse, Sprout, Handshake, HeartPulse, ShieldCheck, Gavel, Briefcase, Receipt, Eye, Gem, Building2, Home, ArrowRight, MessageSquare, Clock } from 'lucide-react'
 
 const Ico = ({ I, size = 'clamp(40px,6.4vh,60px)' }) => (
   <span style={{ width: size, height: size, borderRadius: 16, background: 'linear-gradient(135deg,#ff6b00,#ff9a3d)', color: '#fff', display: 'inline-grid', placeItems: 'center', boxShadow: '0 8px 20px #ff6b0044', flexShrink: 0 }}><I size="55%" strokeWidth={2} /></span>
@@ -459,17 +459,189 @@ const Zoom = () => (
   </div>
 )
 
-const Bpmn = () => (
-  <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-    <Head stage="H" kicker="Bloque 4 · PO-VTA-01 · PR-VTA-01" title={<>El proceso, <em>paso a paso</em></>} />
-    <div className="body" style={{ flexDirection: 'column', justifyContent: 'center', gap: 22 }}>
-      <div className="flow" style={{ gap: 8 }}>{C.BPMN.map((s, i) => (
-        <R key={s} i={2 + i * .6} y={0} x={-30} style={{ flex: '1 1 120px', display: 'flex' }}><motion.div className="step" style={{ minWidth: 0, width: '100%', padding: '10px 8px', fontSize: 'clamp(11px,1.6vh,15px)' }} whileHover={{ y: -6, borderColor: 'var(--or)' }}><b style={{ width: 28, height: 28 }}>{i + 1}</b>{s}</motion.div></R>))}</div>
-      <R i={9}><div><div className="kicker" style={{ marginBottom: 10 }}>5 indicadores del proceso</div>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>{C.INDICADORES.map(t => <span className="chip" key={t}>{t}</span>)}</div></div></R>
-    </div>
-  </div>
+const Mini = ({ title, items, chip, i = 2 }) => (
+  <R i={i}><div className="card" style={{ height: '100%', padding: 'clamp(10px,1.8vh,18px)' }}>
+    <div className="kicker" style={{ marginBottom: 8 }}>{title}</div>
+    {chip
+      ? <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>{items.map(t => <span key={t} className="chip" style={{ fontSize: 'clamp(10px,1.5vh,14px)', padding: '4px 10px' }}>{t}</span>)}</div>
+      : <ul className="list" style={{ gap: 4 }}>{items.map(t => <li key={t} style={{ fontSize: 'clamp(11px,1.65vh,15px)' }}>{t}</li>)}</ul>}
+  </div></R>
 )
+
+const Ficha = () => {
+  const F = C.FICHA
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+      <Head stage="H" kicker="Bloque 4 · Ficha de proceso" title={<>Ficha del proceso <em>{F.codigo}</em></>} />
+      <div className="body" style={{ flexDirection: 'column', gap: 'clamp(8px,1.6vh,16px)', justifyContent: 'center' }}>
+        <R i={1}><div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {[F.codigo, 'Versión ' + F.version, 'Rev. ' + F.rev, 'Responsable: ' + F.resp].map(t => <span key={t} className="chip">{t}</span>)}</div></R>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 56px 1.5fr 56px 1fr', alignItems: 'stretch', gap: 6 }}>
+          <Mini title="Entradas" items={F.entradas} i={2} />
+          <motion.div style={{ display: 'grid', placeItems: 'center', color: 'var(--or)' }} animate={{ x: [0, 8, 0] }} transition={{ repeat: Infinity, duration: 1.6 }}><ArrowRight size={34} /></motion.div>
+          <R i={3}><div className="card" style={{ height: '100%', background: 'linear-gradient(135deg,#ff6b00,#e05e00)', color: '#fff', border: 0, padding: 'clamp(12px,2vh,22px)' }}>
+            <div className="kicker" style={{ color: '#ffe8d1', marginBottom: 6 }}>Proceso · Gestión de Ventas</div>
+            <p style={{ color: '#fff', fontSize: 'clamp(11px,1.75vh,16px)', margin: '0 0 8px' }}><b>Objetivo.</b> {F.objetivo}</p>
+            <p style={{ color: '#fff', fontSize: 'clamp(11px,1.75vh,16px)', margin: 0 }}><b>Alcance.</b> {F.alcance}</p>
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>{F.participantes.map(t => <span key={t} className="chip" style={{ background: '#ffffff26', color: '#fff', border: '1px solid #ffffff55', fontSize: 'clamp(10px,1.5vh,14px)', padding: '4px 10px' }}>{t}</span>)}</div>
+          </div></R>
+          <motion.div style={{ display: 'grid', placeItems: 'center', color: 'var(--or)' }} animate={{ x: [0, 8, 0] }} transition={{ repeat: Infinity, duration: 1.6, delay: .3 }}><ArrowRight size={34} /></motion.div>
+          <Mini title="Salidas" items={F.salidas} i={4} />
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
+          <Mini title="Variables de control" items={F.variables} chip i={5} />
+          <Mini title="Recursos y relacionados" items={[...F.recursos, ...F.relacionados.slice(0, 3)]} chip i={6} />
+          <R i={7}><div className="card" style={{ height: '100%', padding: 'clamp(10px,1.8vh,18px)' }}>
+            <div className="kicker" style={{ marginBottom: 8 }}>Indicadores y metas</div>
+            <div style={{ display: 'grid', gap: 3 }}>{F.indicadores.map(([n, m]) => <div key={n} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, fontSize: 'clamp(10px,1.55vh,14px)' }}><span>{n}</span><b style={{ color: 'var(--or-h)', whiteSpace: 'nowrap' }}>{m}</b></div>)}</div>
+          </div></R>
+        </div>
+        <R i={8}><div style={{ fontSize: 'clamp(10px,1.5vh,14px)', color: 'var(--grey)' }}>Registros: {F.registros.join(' · ')}<br />Normas: {F.normas}</div></R>
+      </div>
+    </div>
+  )
+}
+
+const Procedimiento = () => {
+  const { step } = useUI()
+  const P = C.PASOS, n = P.length, cur = P[step]
+  const set = (v) => setUI({ step: Math.max(0, Math.min(n - 1, v)) })
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+      <Head stage="H" kicker="Bloque 4 · Procedimiento" title={<>PR-VTA-01 · <em>Toma de pedidos</em></>} />
+      <div className="body" style={{ flexDirection: 'column', gap: 'clamp(10px,2vh,20px)', justifyContent: 'center' }}>
+        <R i={1}><div style={{ display: 'flex', alignItems: 'flex-start', position: 'relative' }}>
+          <div style={{ position: 'absolute', left: '4.5%', right: '4.5%', top: 19, height: 4, background: 'var(--bd)', borderRadius: 4 }}>
+            <motion.div style={{ height: '100%', background: 'var(--or)', borderRadius: 4 }} animate={{ width: (step / (n - 1) * 100) + '%' }} transition={{ ease: EASE, duration: .6 }} /></div>
+          {P.map((p, i) => (
+            <button key={p.t} onClick={() => set(i)} style={{ flex: 1, background: 'none', border: 0, cursor: 'pointer', position: 'relative', padding: 0 }}>
+              <motion.div animate={{ scale: i === step ? 1.25 : 1, background: i <= step ? '#ff6b00' : '#fff', color: i <= step ? '#fff' : '#78716c' }}
+                style={{ width: 42, height: 42, margin: '0 auto', borderRadius: '50%', display: 'grid', placeItems: 'center', border: '3px solid ' + (i <= step ? '#ff6b00' : '#e7e5e4'), font: '800 16px var(--hd)' }}>{i + 1}</motion.div>
+              <div style={{ marginTop: 6, font: `${i === step ? 800 : 600} clamp(9px,1.4vh,13px) var(--bd-f)`, color: i === step ? 'var(--or-h)' : 'var(--grey)' }}>{p.t}</div>
+            </button>))}
+        </div></R>
+        <AnimatePresence mode="wait">
+          <motion.div key={step} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: .35, ease: EASE }}
+            className="card" style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: 'clamp(14px,2.4vh,28px)', borderColor: 'var(--or)' }}>
+            <div><div className="kicker">Etapa {step + 1} de {n}</div>
+              <h3 style={{ fontSize: 'clamp(20px,3.6vh,34px)', margin: '4px 0 8px' }}>{cur.t}</h3>
+              <p style={{ fontSize: 'clamp(13px,2.2vh,20px)' }}>{cur.act}</p></div>
+            <div style={{ display: 'grid', gap: 8, alignContent: 'center' }}>
+              {[[UserRound, 'Responsable', cur.resp], [MessageSquare, 'Medio', cur.medio], [Clock, 'Plazo', cur.plazo]].map(([I, l, v]) => (
+                <div key={l} style={{ display: 'flex', gap: 10, alignItems: 'center' }}><Ico I={I} size={38} /><div><div className="kicker" style={{ fontSize: 'clamp(9px,1.3vh,12px)' }}>{l}</div><div style={{ fontSize: 'clamp(11px,1.8vh,16px)', fontWeight: 600 }}>{v}</div></div></div>))}
+            </div>
+          </motion.div>
+        </AnimatePresence>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', fontSize: 'clamp(10px,1.5vh,14px)', color: 'var(--grey)', alignItems: 'center' }}><b>Retención:</b>{C.RETENCION.map(([a, b]) => <span key={a} className="chip" style={{ fontSize: 'clamp(9px,1.35vh,13px)', padding: '3px 9px' }}>{a} · {b}</span>)}</div>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button className="btn" onClick={() => set(step - 1)}>←</button>
+            <button className="btn" onClick={() => set(step + 1)}>→</button></div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+const BVIEWS = [[0, 0, 1760, 630], [40, 0, 980, 363], [690, 100, 1070, 396], [880, 60, 880, 570]]
+const BTask = ({ x, y, l, d, hl }) => (
+  <motion.g initial={{ opacity: 0, scale: .6 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: d, type: 'spring', stiffness: 160, damping: 16 }} style={{ transformOrigin: `${x}px ${y}px` }}>
+    <rect x={x - 60} y={y - 28} width={120} height={56} rx={10} fill={hl ? '#ff6b00' : '#fff7ed'} stroke="#ff6b00" strokeWidth={1.8} />
+    {l.map((t, i) => <text key={t} x={x} y={y + 4 - (l.length - 1) * 7 + i * 14} textAnchor="middle" fontSize="11.5" fontWeight="600" fill={hl ? '#fff' : '#1c1917'}>{t}</text>)}
+  </motion.g>)
+const BGate = ({ x, y, l, d, below }) => (
+  <motion.g initial={{ opacity: 0, scale: .4 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: d, type: 'spring' }} style={{ transformOrigin: `${x}px ${y}px` }}>
+    <path d={`M${x},${y - 26} L${x + 26},${y} L${x},${y + 26} L${x - 26},${y} Z`} fill="#fff" stroke="#f59e0b" strokeWidth={2} />
+    <path d={`M${x - 8},${y - 8} L${x + 8},${y + 8} M${x + 8},${y - 8} L${x - 8},${y + 8}`} stroke="#f59e0b" strokeWidth={2} />
+    {l.map((t, i) => <text key={t} x={x} y={(below ? y + 46 : y - 44 - (l.length - 1) * 13) + i * 13} textAnchor="middle" fontSize="11" fontWeight="700" fill="#b45309">{t}</text>)}
+  </motion.g>)
+const BEvent = ({ x, y, l, d, end, timer, dy = 28 }) => (
+  <motion.g initial={{ opacity: 0, scale: .4 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: d, type: 'spring' }} style={{ transformOrigin: `${x}px ${y}px` }}>
+    <circle cx={x} cy={y} r={end ? 15 : 14} fill={end ? '#fee2e2' : '#dcfce7'} stroke={end ? '#dc2626' : '#16a34a'} strokeWidth={end ? 4 : 2} />
+    {timer && <g stroke="#16a34a" strokeWidth={1.6} fill="none"><circle cx={x} cy={y} r={8} /><path d={`M${x},${y - 5} V${y} L${x + 4},${y + 2}`} /></g>}
+    {l.map((t, i) => <text key={t} x={x} y={y + dy + i * 13} textAnchor="middle" fontSize="11" fill="#44403c">{t}</text>)}
+  </motion.g>)
+const BFlow = ({ d, delay, dash, id }) => (
+  <motion.path d={d} fill="none" stroke={dash ? '#78716c' : '#44403c'} strokeWidth={1.8} strokeDasharray={dash ? '6 5' : undefined} markerEnd="url(#ar)"
+    initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ delay, duration: .5 }} />)
+const BLbl = ({ x, y, t }) => <text x={x} y={y} fontSize="11" fontWeight="800" fill="#16a34a">{t}</text>
+const BLblN = ({ x, y }) => <text x={x} y={y} fontSize="11" fontWeight="800" fill="#dc2626">No</text>
+
+const BpmnDiagram = ({ view }) => {
+  const [vb, setVb] = useState(BVIEWS[0])
+  const cur = useRef(BVIEWS[0])
+  useEffect(() => {
+    const from = cur.current, to = BVIEWS[view]
+    const a = animate(0, 1, { duration: .9, ease: EASE, onUpdate: t => { const v = from.map((f, i) => f + (to[i] - f) * t); cur.current = v; setVb(v) } })
+    return () => a.stop()
+  }, [view])
+  const lanes = [['Vendedores (2) / Agente IA', 108, 360], ['Propietarios', 360, 470], ['Encargado de Facturación', 470, 620]]
+  let k = 0; const D = () => 0.6 + (k++) * .09
+  return (
+    <svg viewBox={vb.join(' ')} style={{ width: '100%', height: '100%', display: 'block' }} fontFamily="Plus Jakarta Sans, sans-serif">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#44403c" /></marker></defs>
+      <rect x={30} y={8} width={1720} height={90} fill="#fff" stroke="#d6d3d1" /><rect x={30} y={8} width={26} height={90} fill="#f5f5f4" stroke="#d6d3d1" />
+      <text transform="translate(48,53) rotate(-90)" textAnchor="middle" fontSize="11" fontWeight="700" fill="#44403c">Cliente</text>
+      <rect x={30} y={108} width={1720} height={512} fill="#fff" stroke="#d6d3d1" /><rect x={30} y={108} width={26} height={512} fill="#f5f5f4" stroke="#d6d3d1" />
+      <text transform="translate(48,364) rotate(-90)" textAnchor="middle" fontSize="11" fontWeight="700" fill="#44403c">Avícola Mi Chacra · Gestionar ventas</text>
+      {lanes.map(([n, a, b], i) => <g key={n}><rect x={56} y={a} width={1694} height={b - a} fill={i === 1 ? '#fffaf5' : '#fff'} stroke="#d6d3d1" /><rect x={56} y={a} width={26} height={b - a} fill="#fff7ed" stroke="#d6d3d1" />
+        <text transform={`translate(74,${(a + b) / 2}) rotate(-90)`} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="#b45309">{n}</text></g>)}
+
+      <BEvent x={240} y={52} l={['Cliente solicita pedido']} d={D()} dy={-22} />
+      <BEvent x={120} y={190} l={['Día de venta', 'de la zona']} d={D()} timer dy={30} />
+      <BTask x={240} y={190} l={['Atender al cliente', 'e identificar', 'su zona']} d={D()} />
+      <BGate x={385} y={190} l={['¿Día de venta y', 'antes de 18 h?']} d={D()} />
+      <BTask x={495} y={190} l={['Consultar saldo', 'pendiente']} d={D()} />
+      <BGate x={610} y={190} l={['¿Saldo en $0?']} d={D()} />
+      <BTask x={715} y={190} l={['Relevar productos', 'y cantidades']} d={D()} />
+      <BTask x={850} y={190} l={['Consultar stock', 'en InfoManager']} d={D()} />
+      <BGate x={975} y={190} l={['¿Stock', 'suficiente?']} d={D()} />
+      <BTask x={975} y={415} l={['Evaluar venta con', 'ingreso del día', 'siguiente']} d={D()} />
+      <BGate x={1095} y={415} l={['¿Venta', 'autorizada?']} d={D()} below />
+      <BTask x={1120} y={300} l={['Informar faltante', 'y ajustar pedido']} d={D()} />
+      <motion.path d="M1120,174 L1136,190 L1120,206 L1104,190 Z" fill="#fff" stroke="#f59e0b" strokeWidth={2} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: D() }} />
+      <BTask x={1270} y={190} l={['Asignar lista de', 'precios según', 'cajones totales']} d={D()} />
+      <BTask x={1410} y={190} l={['Confirmar pedido,', 'precio y fecha', 'de reparto']} d={D()} />
+      <BGate x={1535} y={190} l={['¿Cliente', 'confirma?']} d={D()} />
+      <BTask x={1660} y={190} l={['Cargar pedido en', 'InfoManager y', 'planilla Excel']} d={D()} />
+      <BEvent x={1660} y={540} l={['19:00 h']} d={D()} timer dy={34} />
+      <BTask x={1520} y={540} l={['Facturar los', 'pedidos del día']} d={D()} />
+      <BTask x={1380} y={540} l={['Elaborar', 'hoja de ruta']} d={D()} />
+      <BEvent x={1250} y={540} l={['Pedidos listos para', 'Logística y Distribución']} d={D()} end dy={32} />
+      <BEvent x={385} y={300} l={['Informar próximo', 'día de venta']} d={D()} end />
+      <BEvent x={610} y={300} l={['Informar saldo; no', 'se toma el pedido']} d={D()} end />
+      <BEvent x={1535} y={300} l={['Pedido', 'cancelado']} d={D()} end />
+
+      {['M135,190 H180', 'M300,190 H359', 'M411,190 H435', 'M555,190 H584', 'M636,190 H655', 'M775,190 H790', 'M910,190 H949', 'M1001,190 H1104', 'M1136,190 H1210', 'M1330,190 H1350', 'M1470,190 H1509', 'M1561,190 H1600', 'M1660,218 V525', 'M1645,540 H1580', 'M1460,540 H1440', 'M1320,540 H1264',
+        'M385,216 V286', 'M610,216 V286', 'M975,216 V387', 'M1035,415 H1069', 'M1095,389 V328', 'M1120,272 V206', 'M1121,415 H1200 V190', 'M1535,216 V286'].map((d, i) => <BFlow key={d} d={d} delay={.9 + i * .07} />)}
+      <BFlow dash d="M240,66 V162" delay={1.2} /><BFlow dash d="M1410,162 V74" delay={1.8} />
+      <BLblN x={392} y={246} /><BLblN x={617} y={246} /><BLblN x={982} y={300} /><BLblN x={1542} y={246} />
+      <BLbl x={1007} y={182} t="Sí" /><BLbl x={1127} y={440} t="Sí" /><BLblN x={1102} y={372} /><BLbl x={1567} y={182} t="Sí" /><BLbl x={420} y={182} t="Sí" /><BLbl x={645} y={182} t="Sí" />
+      <g><rect x={1388} y={36} width={44} height={30} rx={3} fill="#fff" stroke="#78716c" /><path d="M1388,36 L1410,54 L1432,36" fill="none" stroke="#78716c" /><text x={1440} y={56} fontSize="11" fill="#44403c">Detalle y precio</text></g>
+
+      <g><rect x={100} y={486} width={290} height={104} rx={8} fill="#fffbeb" stroke="#f59e0b" strokeDasharray="5 4" />
+        {['Vendedores (2): WhatsApp Web, 8 a 14 h.', 'Agente IA: atiende las 24 h y consulta', 'el stock por API (InfoManager).', 'Pedidos del agente: facturación automática.'].map((t, i) => <text key={t} x={112} y={510 + i * 20} fontSize="11.5" fill="#44403c">{t}</text>)}</g>
+      <g><rect x={1215} y={372} width={300} height={88} rx={8} fill="#fffbeb" stroke="#f59e0b" strokeDasharray="5 4" />
+        <text x={1228} y={392} fontSize="11.5" fontWeight="700" fill="#b45309">6 listas según cajones totales</text>
+        {C.LISTAS.map(([n, r], i) => <text key={n} x={1228 + (i % 2) * 145} y={414 + Math.floor(i / 3) * 0 + (i >> 1) * 16} fontSize="11" fill="#44403c">{n} · {r}</text>)}</g>
+
+      <circle r={7} fill="#ff6b00" stroke="#fff" strokeWidth={2}><animateMotion dur="16s" repeatCount="indefinite" path="M120,190 H1660 V540 H1250" /></circle>
+    </svg>)
+}
+
+const Bpmn = () => {
+  const { bz } = useUI()
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+      <Head stage="H" kicker="Bloque 4 · BPMN 2.0" title={<>BPMN · <em>Gestionar ventas</em></>} />
+      <div className="body" style={{ flexDirection: 'column', gap: 10, minHeight: 0, flex: 1 }}>
+        <div className="card" style={{ height: '58vh', flex: 'none', padding: 8, overflow: 'hidden', position: 'relative' }}><div style={{ position: 'absolute', inset: 8 }}><BpmnDiagram view={bz} /></div></div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          {C.BPMN_VIEWS.map((n, i) => <button key={n} className={'chip'} onClick={() => setUI({ bz: i })} style={{ cursor: 'pointer', background: bz === i ? 'var(--or)' : undefined, color: bz === i ? '#fff' : undefined, fontSize: 'clamp(10px,1.5vh,14px)' }}>{n}</button>)}
+        </div>
+      </div>
+    </div>)
+}
 
 const People = () => (
   <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
@@ -640,7 +812,7 @@ const Closing = () => (
   </div>
 )
 
-const VIEWS = { intro: Intro, problem: Problem, cover: Cover, qr: QR, company: Company, processmap: ProcessMap, foda: Foda, risks: Risks, policy: Policy, zoom: Zoom, bpmn: Bpmn, people: People, supplier: Supplier, survey: Survey, audit: Audit, findings: Findings, rootcause: RootCause, actions: Actions, video: Video, closing: Closing }
+const VIEWS = { intro: Intro, problem: Problem, cover: Cover, qr: QR, company: Company, processmap: ProcessMap, foda: Foda, risks: Risks, policy: Policy, zoom: Zoom, ficha: Ficha, procedimiento: Procedimiento, bpmn: Bpmn, people: People, supplier: Supplier, survey: Survey, audit: Audit, findings: Findings, rootcause: RootCause, actions: Actions, video: Video, closing: Closing }
 
 /* ---------- app ---------- */
 function Presenter() {
@@ -658,7 +830,7 @@ function Presenter() {
       else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) go(c => c - 1)
       else if (e.key === 'Home') go(0); else if (e.key === 'End') go(SLIDES.length - 1)
       else if (e.key.toLowerCase() === 'm') setMap(m => !m)
-      else if (e.key === 'Escape') { setMap(false); setUI({ vfull: false, pi: false }) }
+      else if (e.key === 'Escape') { setMap(false); setUI({ vfull: false, pi: false, step: 0, bz: 0 }) }
       else if (e.key.toLowerCase() === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.()
     }
     window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h)
@@ -689,7 +861,7 @@ function Presenter() {
     return () => { document.removeEventListener('play', bc, true); document.removeEventListener('pause', bc, true); host.current && host.current.stop() }
   }, [])
   useEffect(() => { host.current && host.current.send() }, [idx, map, ui, rstat.count])
-  useEffect(() => { setUI({ vfull: false, pi: false }) }, [idx])
+  useEffect(() => { setUI({ vfull: false, pi: false, step: 0, bz: 0 }) }, [idx])
   useEffect(() => { const k = (e) => { if (e.key.toLowerCase() === 'r') setPanel(p => !p) }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [])
 
   const s = SLIDES[idx], View = VIEWS[s.type], dark = s.dark

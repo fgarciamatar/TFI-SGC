@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { SLIDES } from './content.js'
+import { SLIDES, BPMN_VIEWS } from './content.js'
 import { startClient } from './remote.js'
 
 const TABS = ['Quiénes somos', 'Misión y valores', 'Marco legal', 'Impacto local']
@@ -68,6 +68,22 @@ export default function Remote({ room }) {
         <div className="card">
           <span className="lab">Mapa de procesos</span>
           <button className={'sm' + (ui.pi ? ' on' : '')} onClick={() => send({ t: 'ui', v: { pi: !ui.pi } })}>{ui.pi ? 'Cerrar partes interesadas' : 'Ver partes interesadas'}</button>
+        </div>)}
+
+      {s.type === 'procedimiento' && (
+        <div className="card">
+          <span className="lab">Etapa del procedimiento ({(ui.step || 0) + 1}/11)</span>
+          <div className="row">
+            <button className="sm" onClick={() => send({ t: 'ui', v: { step: Math.max(0, (ui.step || 0) - 1) } })}>← Etapa anterior</button>
+            <button className="sm on" onClick={() => send({ t: 'ui', v: { step: Math.min(10, (ui.step || 0) + 1) } })}>Etapa siguiente →</button>
+          </div>
+          <div className="row" style={{ flexWrap: 'wrap' }}>{Array.from({ length: 11 }, (_, i) => <button key={i} className={'sm' + ((ui.step || 0) === i ? ' on' : '')} style={{ flex: '1 1 14%' }} onClick={() => send({ t: 'ui', v: { step: i } })}>{i + 1}</button>)}</div>
+        </div>)}
+
+      {s.type === 'bpmn' && (
+        <div className="card">
+          <span className="lab">Zoom del BPMN</span>
+          <div className="row" style={{ flexWrap: 'wrap' }}>{BPMN_VIEWS.map((n, i) => <button key={n} className={'sm' + ((ui.bz || 0) === i ? ' on' : '')} style={{ flex: '1 1 45%' }} onClick={() => send({ t: 'ui', v: { bz: i } })}>{n}</button>)}</div>
         </div>)}
 
       {s.type === 'video' && (

@@ -106,7 +106,9 @@ export const SLIDES = [
   { id: 7, type: 'risks', stage: 'P', label: 'Riesgos y oportunidades' },
   { id: 8, type: 'policy', stage: 'P', label: 'Política y objetivos' },
   { id: 9, type: 'zoom', stage: 'H', label: 'Por qué Gestión de ventas' },
-  { id: 10, type: 'bpmn', stage: 'H', label: 'Ficha y BPMN' },
+  { id: 10, type: 'ficha', stage: 'H', label: 'Ficha del proceso PO-VTA-01' },
+  { id: 20, type: 'procedimiento', stage: 'H', label: 'Procedimiento PR-VTA-01' },
+  { id: 21, type: 'bpmn', stage: 'H', label: 'Modelo BPMN' },
   { id: 11, type: 'people', stage: 'H', label: 'Las personas' },
   { id: 12, type: 'supplier', stage: 'H', label: 'Proveedor crítico', trimmable: true },
   { id: 13, type: 'survey', stage: 'V', label: 'Satisfacción del cliente' },
@@ -117,3 +119,34 @@ export const SLIDES = [
   { id: 18, type: 'video', stage: 'A', label: 'Video ChacraChat' },
   { id: 19, type: 'closing', stage: null, dark: true, label: 'Cierre' },
 ]
+
+export const FICHA = {
+  codigo: 'PO-VTA-01', version: '1.1', rev: '20/11/2026', resp: 'Encargado de Ventas',
+  objetivo: 'Tomar, validar y registrar los pedidos en el día de venta de cada zona, verificando saldo y stock y aplicando la lista de precios según el volumen, para facturar y distribuir al día siguiente sin errores.',
+  alcance: 'Desde el contacto con el cliente hasta la facturación y la hoja de ruta (19 h). No incluye fijación de precios, preparación física, reparto ni cobranza.',
+  participantes: ['2 vendedores', 'Agente de IA', 'Enc. de Facturación', 'Propietarios (autorizan)'],
+  entradas: ['Pedido del cliente', '6 listas de precios (actualizadas a las 11 h)', 'Stock en cámara e ingreso previsto', 'Saldo pendiente del cliente', 'Calendario de zonas y días'],
+  salidas: ['Pedido confirmado', 'Pedido registrado (planilla + InfoManager)', 'Facturas del día', 'Hoja de ruta', 'Información de ventas para compras'],
+  recursos: ['InfoManager y API', 'Agente de IA', 'WhatsApp Web', 'Teléfono', 'Excel'],
+  relacionados: ['Planificación de compras', 'Recepción', 'Control de stock', 'Logística y distribución', 'Rendición de cuentas', 'Administración y finanzas', 'Postventa'],
+  variables: ['Corte a las 18 h', 'Saldo del cliente en $0', 'Stock disponible', 'Cajones totales definen la lista', 'Precio vigente (listas de las 11 h)'],
+  registros: ['REG-VTA-01 Listas de precios', 'REG-VTA-02 Pedido de venta', 'REG-VTA-03 Planilla de pedidos', 'REG-VTA-04 Autorizaciones sin stock', 'REG-VTA-05 Factura', 'REG-VTA-06 Hoja de ruta'],
+  indicadores: [['Error de precio', '≤ 2 % semanal'], ['Pedidos modificados', '≤ 5 % semanal'], ['Faltante de stock', '≤ 2 % mensual'], ['Cargados después de 18 h', '≤ 3 % mensual'], ['Participación del agente de IA', 'seguimiento mensual']],
+  normas: 'ISO 9001:2015 (8.2.1, 8.2.3, 7.5) · Leyes 24.240 y 25.326 · ARCA',
+}
+export const LISTAS = [['Minorista', '1–4'], ['Promedio', '5–8'], ['Mediano', '9–20'], ['Valor X', '21–40'], ['Mayorista', '41–50'], ['Diferencial', '+50']]
+export const PASOS = [
+  { t: 'Contacto', act: 'Recibir el contacto del cliente, o contactarlo en su día de venta.', resp: 'Vendedores / Agente de IA', medio: 'WhatsApp Web · teléfono', plazo: 'Día de venta · vendedores 8–14 h · agente L–S 06:30–18 h' },
+  { t: 'Zona y día', act: 'Identificar la zona y verificar que sea su día de venta y que sea antes de las 18 h. Si no, informar el próximo día de venta.', resp: 'Vendedores / Agente de IA', medio: 'Calendario de zonas', plazo: 'Al iniciar la atención' },
+  { t: 'Saldo $0', act: 'Verificar que el saldo pendiente sea $0. Si no lo es, informar el importe y no tomar el pedido.', resp: 'Vendedores / Agente de IA', medio: 'InfoManager', plazo: 'Inmediato' },
+  { t: 'Relevar pedido', act: 'Relevar los productos y las cantidades, en cajones.', resp: 'Vendedores / Agente de IA', medio: 'WhatsApp Web · teléfono', plazo: 'Durante la atención' },
+  { t: 'Consultar stock', act: 'Consultar el stock en cámara y el ingreso previsto.', resp: 'Vendedores / Agente de IA', medio: 'InfoManager · API', plazo: 'Inmediato' },
+  { t: 'Autorizar sin stock', act: 'Si falta stock, pedir autorización a los propietarios para vender con el ingreso del día siguiente. Si no la dan, informar el faltante y ajustar el pedido.', resp: 'Propietarios / Vendedores', medio: 'WhatsApp · teléfono interno', plazo: 'Antes de las 18 h' },
+  { t: 'Lista de precios', act: 'Sumar los cajones totales y asignar la lista de precios que corresponde.', resp: 'Vendedores / Agente de IA', medio: 'Listas de precios vigentes', plazo: 'Al registrar el pedido' },
+  { t: 'Confirmar', act: 'Confirmar con el cliente el detalle, el precio y la fecha de reparto.', resp: 'Vendedores / Agente de IA', medio: 'WhatsApp Web · teléfono', plazo: 'Antes de las 18 h' },
+  { t: 'Registrar', act: 'Registrar el pedido en la planilla Excel (vendedores) o en la base del agente.', resp: 'Vendedores / Agente de IA', medio: 'Planilla Excel · base del agente', plazo: 'Hasta las 18 h' },
+  { t: 'Facturar 19 h', act: 'Tomar los pedidos de la planilla, controlar los precios, cargarlos en InfoManager y facturar. Los del agente se facturan automáticamente.', resp: 'Enc. de Facturación / Agente de IA', medio: 'InfoManager · planilla Excel', plazo: '19 h' },
+  { t: 'Hoja de ruta', act: 'Elaborar la hoja de ruta por zona con los pedidos de ambos canales y entregarla a Logística.', resp: 'Enc. de Facturación', medio: 'InfoManager', plazo: '19 h' },
+]
+export const RETENCION = [['REG-VTA-02 Pedido', '2 años'], ['REG-VTA-03 Planilla', '12 meses'], ['REG-VTA-04 Autorizaciones', '12 meses'], ['REG-VTA-05 Factura', '10 años'], ['REG-VTA-06 Hoja de ruta', '3 meses'], ['Chats de WhatsApp', '6 meses']]
+export const BPMN_VIEWS = ['General', '1 · Verificación', '2 · Stock y autorización', '3 · Confirmación y facturación']
