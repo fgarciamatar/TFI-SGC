@@ -43,7 +43,7 @@ export const RISK_TXT = [
   ['R2 · Falla de flota / frío en ruta (6)', 'Mitigar · L2 mantenimiento preventivo'],
   ['R5 · Corte de luz en cámaras (6)', 'Mitigar · L5 grupo electrógeno'],
   ['R3 · Pérdida de clientes por precio (4)', 'Mitigar · L3 diferencial del producto'],
-  ['R4 · Menor margen por costos (4)', 'Asumir y monitorear · L4'],
+  ['R4 · Menor margen por inflación (4)', 'Asumir y monitorear · L4'],
 ]
 export const OPORT = ['OP1 · Interior y canal gastronómico', 'OP2 · Productos con valor agregado', 'OP3 · Demanda insatisfecha']
 
