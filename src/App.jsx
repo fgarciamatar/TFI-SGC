@@ -646,16 +646,25 @@ const Bpmn = () => {
 const People = () => (
   <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
     <Head stage="H" kicker="Bloque 5 · Cláusulas 7.1.2, 7.2 y 7.3" title={<>Las <em>personas</em> del proceso</>} />
-    <div className="body grid2" style={{ gridTemplateColumns: '1.3fr 1fr', alignItems: 'center' }}>
+    <div className="body grid2" style={{ gridTemplateColumns: '1fr 1.25fr', alignItems: 'center' }}>
       <R i={2}><div className="card"><h3>Organigrama · 20 personas</h3>
         <div style={{ display: 'grid', justifyItems: 'center', gap: 10, marginTop: 14 }}>
           <span className="chip" style={{ background: 'var(--or)', color: '#fff' }}>Dirección General (2 socios)</span>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>{['Enc. Gral. Administrativa', 'Enc. de Ventas', 'Enc. de Facturación', 'Tesoreros (2)', 'Enc. Recepción y Cámaras'].map(t => <span className="chip" key={t}>{t}</span>)}</div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>{['Vendedores (2)', 'Choferes (5)', 'Ayudantes de reparto (5)'].map(t => <span className="chip" key={t} style={{ background: '#fff' }}>{t}</span>)}</div></div>
       </div></R>
-      <div style={{ display: 'grid', gap: 14 }}>
-        <R i={3}><div className="card"><h3>Ficha de puesto · Vendedor</h3><p>Toma de pedidos por WhatsApp y teléfono, aplica el PR-VTA-01, completa la planilla de pedidos y atiende la Postventa.</p></div></R>
-        <R i={4}><div className="card" style={{ borderColor: 'var(--or)' }}><h3>Capacitación detectada</h3><p><b>CAP-01</b> Uso de ChacraChat (dic-2026) · <b>CAP-03</b> Registros y trazabilidad (feb-2027). Eficacia ≥ 80 %.</p></div></R>
+      <div style={{ display: 'grid', gap: 'clamp(8px,1.6vh,14px)' }}>
+        <R i={3}><div className="card" style={{ padding: 'clamp(10px,1.8vh,18px)' }}><div className="kicker">Inciso 5.3 · Roles y responsabilidades</div><h3 style={{ margin: '2px 0 4px' }}>Ficha de puesto · Vendedor</h3><p style={{ fontSize: 'clamp(11px,1.8vh,16px)', margin: 0 }}>Toma pedidos, aplica el PR-VTA-01 y atiende la postventa.</p></div></R>
+        <R i={4}><div className="card" style={{ padding: 'clamp(10px,1.8vh,18px)' }}><div className="kicker">Inciso 7.2 · Competencia</div><h3 style={{ margin: '2px 0 4px' }}>Capacitación</h3>
+          <p style={{ fontSize: 'clamp(11px,1.8vh,16px)', margin: '0 0 8px' }}>Solo hubo cursos de higiene y seguridad, y los cambios se avisan de palabra, sin registro. Por eso: encuesta de necesidades y <b>plan de 8 capacitaciones</b>.</p>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <span className="chip" style={{ background: 'var(--or)', color: '#fff', border: 0 }}>CAP-01 · Uso de ChacraChat · sale de la auditoría</span>
+            <span className="chip" style={{ background: 'var(--or)', color: '#fff', border: 0 }}>CAP-03 · Registros y trazabilidad · riesgo R1</span></div></div></R>
+        <R i={5}><div className="card" style={{ borderColor: 'var(--or)', padding: 'clamp(10px,1.8vh,18px)' }}><div className="kicker">Inciso 7.2 · Eficacia</div><h3 style={{ margin: '2px 0 8px' }}>¿Sirvió la capacitación?</h3>
+          <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+            {['Al terminar', '30 días', '3 meses'].map((t, i) => <span key={t} style={{ display: 'contents' }}><span className="chip">{t}</span>{i < 2 && <ArrowRight size={16} color="#ff6b00" />}</span>)}
+            <span style={{ fontSize: 'clamp(10px,1.6vh,14px)', color: 'var(--grey)' }}>medido con un indicador</span></div>
+          <p style={{ fontSize: 'clamp(11px,1.7vh,15px)', margin: '8px 0 0' }}>Ejemplo: la <b>CAP-01</b> es eficaz si el error de precio queda en <b>2 % o menos durante 8 semanas</b>.</p></div></R>
       </div>
     </div>
   </div>
