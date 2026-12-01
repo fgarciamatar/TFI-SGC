@@ -168,7 +168,7 @@ export const CAUSAS_RAIZ = ['Sin sistema integrado', 'Documentación sin control
 export const PDCA_ACT = [
   ['P', 'Hallazgo', 'qué se encontró', '#ff6b00'],
   ['P', 'Causa raíz', 'por qué ocurrió', '#ff6b00'],
-  ['D', 'Acción correctiva', 'qué se hace', '#f59e0b'],
-  ['C', 'Eficacia', 'se verifica si funcionó', '#0ea5a4'],
+  ['H', 'Acción correctiva', 'qué se hace', '#f59e0b'],
+  ['V', 'Eficacia', 'se verifica si funcionó', '#0ea5a4'],
   ['A', 'Cierre', 'si funcionó: se cierra y se actualiza el procedimiento; si no, se vuelve a analizar la causa', '#16a34a'],
 ]

@@ -817,7 +817,7 @@ const Actions = () => {
   const CC = ['', '#7c3aed', '#2563eb', '#db2777']
   return (
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-      <Head stage="A" kicker="Bloque 9 · 11 hallazgos de la auditoría A00/2026 · PDCA dentro de cada hallazgo" title={<span style={{ fontSize: '.78em', whiteSpace: 'nowrap' }}>Hallazgo → causa → acción → <em>eficacia</em></span>} wide />
+      <Head stage="A" kicker="Bloque 9 · 11 hallazgos de la auditoría A00/2026 · PHVA dentro de cada hallazgo" title={<span style={{ fontSize: '.78em', whiteSpace: 'nowrap' }}>Hallazgo → causa → acción → <em>eficacia</em></span>} wide />
       <div className="body" style={{ flexDirection: 'column', justifyContent: 'center', gap: 'clamp(2px,.45vh,5px)' }}>
         <R i={1}><div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr 2fr', gap: 6, marginBottom: 4 }}>
           {C.PDCA_ACT.map(([l, t, d, col], i) => (
